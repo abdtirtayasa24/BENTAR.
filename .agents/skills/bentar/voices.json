@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "status": "proposed_pending_listening_approval",
+  "status": "approved",
   "provider": "gemini",
   "model": "gemini-3.8-flash-tts",
   "language": "id-ID",

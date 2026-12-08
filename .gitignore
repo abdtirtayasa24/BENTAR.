@@ -7,5 +7,4 @@ __pycache__/
 *.py[cod]
 .cache/
 episodes/
-voice-references/
 .agents/skills/bentar/assets/voices/*.wav

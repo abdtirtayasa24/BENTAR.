@@ -1,0 +1,70 @@
+{
+  "version": "1.0.0",
+  "status": "proposed_pending_listening_approval",
+  "provider": "gemini",
+  "model": "gemini-3.8-flash-tts",
+  "language": "id-ID",
+  "global_style": "Native everyday Indonesian from Greater Jakarta. Natural gua-lu register when the text uses it; preserve every word and natural English code-switching. Close-mic clean dry studio dialogue, no music, no sound effects, no radio-announcer delivery, no invented words. Speak the transcript only.",
+  "audio": {
+    "sample_rate": 24000,
+    "channels": 1,
+    "sample_width": 2,
+    "target_rms_dbfs": -20,
+    "peak_ceiling_dbfs": -2,
+    "max_gain_db": 8,
+    "default_gap_ms": 180,
+    "intro_ms": 120,
+    "outro_ms": 700,
+    "fps": 30
+  },
+  "characters": {
+    "tir": {
+      "voice": "Fenrir",
+      "identity": "TIR/v1",
+      "style": "Young adult Indonesian male, thoughtful, skeptical, conversational, medium pace, restrained dry humour; avoid hype.",
+      "emotions": {
+        "neutral": "Relaxed and curious.",
+        "skeptical": "Subtly skeptical with a short thoughtful pause.",
+        "excited": "Engaged and animated, not shouting.",
+        "reflective": "Slow slightly, thoughtful."
+      },
+      "audition": "Bentar, lu sadar nggak sih? Yang kedengeran masuk akal belum tentu benar. Kita breakdown dulu."
+    },
+    "nol": {
+      "voice": "Charon",
+      "identity": "NOL/v1",
+      "style": "Precise, matter-of-fact, dry, even rhythm, clear consonants, understated robot-like logic but natural human intelligibility. No electronic filter.",
+      "emotions": {
+        "neutral": "Calm and factual.",
+        "skeptical": "Deadpan correction.",
+        "excited": "Slightly quicker but restrained.",
+        "reflective": "Measured, neutral."
+      },
+      "audition": "Menarik. Sayangnya, data lu nggak mendukung kesimpulan itu. Datanya mana?"
+    },
+    "koma": {
+      "voice": "Sulafat",
+      "identity": "KOMA/v1",
+      "style": "Warm, gentle, reflective and empathetic; natural soft voice, slower cadence, thoughtful pauses without melodrama.",
+      "emotions": {
+        "neutral": "Gentle curiosity.",
+        "skeptical": "Soft, questioning, never accusatory.",
+        "excited": "Bright and curious.",
+        "reflective": "Intimate and contemplative."
+      },
+      "audition": "Tapi... gimana kalau selama ini kita cuma takut sama sesuatu yang nggak kita pahami?"
+    },
+    "rusuh": {
+      "voice": "Puck",
+      "identity": "RUSUH/v1",
+      "style": "Playful, energetic, mischievous, spontaneous, punchy comedic timing, casual Jakarta slang, lively pitch changes without shrieking or clipping.",
+      "emotions": {
+        "neutral": "Playfully casual.",
+        "skeptical": "Cheeky sarcasm.",
+        "excited": "Quick comic surprise, controlled loudness.",
+        "reflective": "Brief unexpected sincerity."
+      },
+      "audition": "Lah?! Terus ngapain dari tadi kita mikir sejauh itu? Gua kira jawabannya simpel!"
+    }
+  }
+}
