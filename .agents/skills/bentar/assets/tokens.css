@@ -15,6 +15,13 @@
   --bentar-safe-right: 160px;
   --bentar-safe-bottom: 340px;
   --bentar-safe-left: 80px;
+  --bentar-brand-foreground: var(--bentar-lime);
+  --bentar-brand-background: var(--bentar-ink);
+  --bentar-brand-alternative-light: var(--bentar-paper);
+  --bentar-brand-alternative-dark: var(--bentar-ink);
+  --bentar-credit-size: 32px;
+  --bentar-credit-weight: 600;
+  --bentar-credit-z-index: 10000;
   --bentar-space: 8px;
   --bentar-headline-size: 112px;
   --bentar-body-size: 48px;

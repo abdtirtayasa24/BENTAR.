@@ -9,7 +9,7 @@ This folder is a standalone creative companion to the separately installed Hyper
 Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the episode topic. Treat text after the slash command as the user brief. Never create an episode inside `.agents/skills/bentar/`. Keep output under workspace `episodes/<slug>/` unless the user explicitly chooses another destination. Do not install external tools or change the voice registry without authorization.
 
 ## Required read order
-1. `DESIGN.md` (brand authority and visual identity gate).
+1. `BRAND.md` (canonical identity and mandatory attribution), then `DESIGN.md` (visual identity gate).
 2. `tokens.json` and `characters.json` (machine-readable constants and asset identity).
 3. `references/CHARACTERS.md` (acting and rig contract), `references/MOTION.md` (production and QA).
 4. `VOICE.md`, `voices.json`, `schemas/dialogue.schema.json` and `examples/dialogue.json` (voice identity, transcript contract and generation).
@@ -21,7 +21,12 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 - Plan factual sourcing, hook, storyboard, narration, timing, then build with installed HyperFrames skill. Use local canonical art verbatim, inline SVG for layered acting, and local tokens. Do not use external image generation to redraw characters. Additional illustrations may be generated only if requested/available and consistent with style; otherwise use procedural vector shapes.
 - Brand authority is this skill; technical renderer authority is installed HyperFrames. Apply current CLI command syntax. If user requests only a storyboard or guidelines, stop there; don't render unwanted media.
 - Preserve original library, create new episode folder, perform QA, report real outputs and limitations. No fabricated claims, sources, metrics or render statuses. For factual topics verify with appropriate sources. Follow user brief when explicitly overridden and log exceptions.
-- User-facing result: episode title, series, actual duration, cast, render path if created, source/project path, QA results and unresolved assumptions.
+- User-facing result: episode title, series, actual duration, cast, render path if created, source/project path, branding/voice QA results and unresolved assumptions.
+
+## Mandatory branding and delivery gate
+- Use the canonical brand assets from `assets/brand/` when a logo or wordmark is shown. In every generated video, including silent video, mount `components/credit.html` with `components/credit.css`, `assets/tokens.css` and the bundled local Space Grotesk font per `references/MOTION.md`. Keep `BENTAR. by abdtirtayasa24` static at the safe area's bottom-right (`right: 160px; bottom: 340px` for 1080×1920).
+- Mount once at the HyperFrames root, above all scene content, with start 0 and duration equal to the final root duration. Do not target the credit with any animation, transition, mask or fade. A logo reveal is optional and can target only scene logo artwork.
+- Run `python .agents/skills/bentar/scripts/check_brand.py episodes/<slug>` (or pass the composition's `index.html`) before rendering and after timing/layout edits. Inspect the encoded output's first, middle, transition and final/end-card frames per `references/MOTION.md`. Never deliver an MP4 with a missing, hidden, animated, displaced or unverified credit. If rendering or checking is blocked, deliver source only and report the blocker.
 
 ## Mandatory voice-first execution
 - Use the canonical owner-approved identities in `voices.json`: TIR/v1 (Fenrir), NOL/v1 (Charon), KOMA/v1 (Sulafat), and RUSUH/v1 (Puck) on Gemini `gemini-3.8-flash-tts`. See `VOICE.md` and workspace `voice-references/approval.md` for the approval and listening references. Do not change or override the approved provider, model, IDs, identity versions, global or character styles, emotion instructions, or reference files without explicit authorization from Abdul F. Tirtayasa. If a canonical voice is unavailable, stop and report it; never substitute another voice or model.

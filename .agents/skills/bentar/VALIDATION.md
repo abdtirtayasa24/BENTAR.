@@ -1,3 +1,10 @@
+# Brand and attribution validation
+
+- PASS: `python .agents/skills/bentar/scripts/check_brand.py` validates the logo kit, exact credit, placement tokens and local font. The same command with an episode directory or `index.html` checks the declared root mount and lifetime before render.
+- PASS: `python -m unittest discover -s .agents/skills/bentar/tests -v` (18 tests, including eight brand tests). `check_assets.py` passed with all original character hashes intact; `node --check .agents/skills/bentar/components/logo-reveal.js` passed. Voice tests used mocks/stubs only; zero live Gemini calls.
+- PASS: Offline Chrome smoke using the cached HyperFrames 0.10.23 browser runtime and GSAP. A 4 s portrait fixture passed at all 120 frames and on a backwards seek to frame 0. The local font loaded and the credit stayed fixed through a full-frame wipe and a separate end-card logo reveal. The badge pixels matched in seven screenshots across the opening, transitions, middle and end card.
+- NOT RUN: Full HyperFrames CLI lint/render and encoded-episode review. The CLI was not installed; the browser smoke was not an MP4 or an episode. Run the installed CLI checks and the encoded-output frame review in `references/MOTION.md` before any episode delivery.
+
 # Runtime migration validation — v3.0
 
 Current v3 checks (offline):

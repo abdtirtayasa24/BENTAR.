@@ -1,0 +1,34 @@
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: block;
+  src: url("../assets/fonts/space-grotesk-latin.woff2") format("woff2");
+}
+
+#bentar-credit {
+  position: absolute;
+  inset: 0;
+  z-index: var(--bentar-credit-z-index);
+  pointer-events: none;
+}
+
+#bentar-credit .bentar-credit__badge {
+  all: initial;
+  position: absolute;
+  right: var(--bentar-safe-right);
+  bottom: var(--bentar-safe-bottom);
+  padding: 8px 16px;
+  background-color: var(--bentar-brand-background);
+  color: var(--bentar-brand-alternative-light);
+  font: var(--bentar-credit-weight) var(--bentar-credit-size)/1.125 var(--bentar-headline);
+  white-space: nowrap;
+}
+
+#bentar-credit .bentar-credit__badge > span {
+  all: unset;
+}
+
+#bentar-credit .bentar-credit__badge > .bentar-credit__brand {
+  color: var(--bentar-brand-foreground);
+}
