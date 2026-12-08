@@ -1,0 +1,34 @@
+{
+  "episode_id": "voice-audition",
+  "title": "BENTAR. voice audition",
+  "turns": [
+    {
+      "id": "tir",
+      "speaker": "tir",
+      "text": "Bentar, lu sadar nggak sih? Yang kedengeran masuk akal belum tentu benar. Kita breakdown dulu.",
+      "emotion": "neutral",
+      "gap_after_ms": 400
+    },
+    {
+      "id": "nol",
+      "speaker": "nol",
+      "text": "Menarik. Sayangnya, data lu nggak mendukung kesimpulan itu. Datanya mana?",
+      "emotion": "neutral",
+      "gap_after_ms": 400
+    },
+    {
+      "id": "koma",
+      "speaker": "koma",
+      "text": "Tapi... gimana kalau selama ini kita cuma takut sama sesuatu yang nggak kita pahami?",
+      "emotion": "neutral",
+      "gap_after_ms": 400
+    },
+    {
+      "id": "rusuh",
+      "speaker": "rusuh",
+      "text": "Lah?! Terus ngapain dari tadi kita mikir sejauh itu? Gua kira jawabannya simpel!",
+      "emotion": "neutral",
+      "gap_after_ms": 400
+    }
+  ]
+}

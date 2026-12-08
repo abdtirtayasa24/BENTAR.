@@ -1,4 +1,8 @@
-# BENTAR. canonical voice approval
+# BENTAR. voice approvals
+
+These WAVs are local listening references, not synthesis inputs. Use the folder matching the actual provider in the episode's `timeline.json`. Gemini is the default; OpenRouter is approved for explicit selection or fallback.
+
+## Gemini approval
 
 - Status: `approved` for all four character identities, based on the owner's listening approval
 - Approval date: 2026-12-08
@@ -11,10 +15,10 @@
 
 | Character | Voice ID | Identity version | Reference audio (workspace-relative) | SHA-256 |
 |---|---|---|---|---|
-| TIR | `Fenrir` | `TIR/v1` | `voice-references/tir-reference.wav` | `0d90ad09b3b888cb924c5830d7c28ed68694c757c245f63dc570df3e8aa45d9c` |
-| NOL | `Charon` | `NOL/v1` | `voice-references/nol-reference.wav` | `de90027c4f482b0e86cc90ae053c6e341931acaa3eb9258a49854566a7a0e826` |
-| KOMA | `Sulafat` | `KOMA/v1` | `voice-references/koma-reference.wav` | `8d2dd44cd484ad2d796d4026cab881155dd5ad2f047b3951e763ddde79bbb030` |
-| RUSUH | `Puck` | `RUSUH/v1` | `voice-references/rusuh-reference.wav` | `fa5246c1b7345f5445572454c16185ba51d25cdb248293bb8a77e42b3ea37f7d` |
+| TIR | `Fenrir` | `TIR/v1` | `voice-references/gemini/tir-reference.wav` | `0d90ad09b3b888cb924c5830d7c28ed68694c757c245f63dc570df3e8aa45d9c` |
+| NOL | `Charon` | `NOL/v1` | `voice-references/gemini/nol-reference.wav` | `de90027c4f482b0e86cc90ae053c6e341931acaa3eb9258a49854566a7a0e826` |
+| KOMA | `Sulafat` | `KOMA/v1` | `voice-references/gemini/koma-reference.wav` | `8d2dd44cd484ad2d796d4026cab881155dd5ad2f047b3951e763ddde79bbb030` |
+| RUSUH | `Puck` | `RUSUH/v1` | `voice-references/gemini/rusuh-reference.wav` | `fa5246c1b7345f5445572454c16185ba51d25cdb248293bb8a77e42b3ea37f7d` |
 
 ## Global voice style
 
@@ -62,7 +66,26 @@ Playful, energetic, mischievous, spontaneous, punchy comedic timing, casual Jaka
 
 ## Provenance and verification
 
-- `voices.snapshot.json` and `timeline.json` are byte-for-byte audition records. The snapshot retains its pre-approval status, and the timeline paths point to the original audition files.
+- `gemini/voices.snapshot.json` and `gemini/timeline.json` are byte-for-byte audition records. The snapshot retains its pre-approval status, and the timeline paths point to the original audition files.
 - `check_voice.py episodes/voice-audition` passed without `--allow-mock`: 4 turns, 9 caption cues, 26.640 seconds, exact WAV samples, and valid captions and mouth envelopes.
 - The timeline records `mock: false`, four Gemini requests, and zero cache hits. The dialogue, voice IDs, identity versions, and request keys match the snapshot. The WAV samples match the cached Gemini responses after the recorded gain staging and differ in length from the built-in mock tones.
 - These WAVs are listening references only. They were copied, not regenerated or uploaded. No Gemini API calls were made for this approval.
+
+## OpenRouter approval
+
+- Status: `approved` for all four character identities after the owner's listening approval
+- Approval date: 2026-12-08
+- Owner: Abdul F. Tirtayasa
+- Provider: OpenRouter (`openrouter`), HeyGen `heygen/heygen-voice-1-turbo:free`
+- Language: `provider.options.heygen.language: id`
+- Active registry: [`openrouter/voices.approved.json`](openrouter/voices.approved.json), version `1.0.0`
+- Source: `episodes/openrouter-voice-audition/preview/` (four live requests, 27.003 seconds)
+
+| Character | Voice ID | Identity | Neutral delivery tag | Reference WAV | SHA-256 |
+|---|---|---|---|---|---|
+| TIR | `bram` | `TIR/openrouter-v1` | `slightly curious` | [TIR](openrouter/tir-reference.wav) | `87dd593c636160a69930c8f228cfb57c9a08a4c51d5bdfea185c94913d37f5a3` |
+| NOL | `weston` | `NOL/openrouter-v1` | `matter-of-fact` | [NOL](openrouter/nol-reference.wav) | `b4e46a7d9e61a0c9c95b060158c790493103a5f7d52c8a414bb31720aa3478d0` |
+| KOMA | `nadine` | `KOMA/openrouter-v1` | `gentle` | [KOMA](openrouter/koma-reference.wav) | `3af4696a7c08d3909f70c44b3df63475b00484dc61edea3b1b259ccf61767afb` |
+| RUSUH | `gareth` | `RUSUH/openrouter-v1` | `playful` | [RUSUH](openrouter/rusuh-reference.wav) | `67fdee246143bacfaf45588cd1c5b12997ef86b939016b5b8925925cb527cc24` |
+
+`openrouter/dialogue.json`, `openrouter/timeline.json`, and `openrouter/voices.snapshot.json` are unchanged audition records. The timeline's `turns/` paths point to the original audition, and the archived snapshot still lists preview identities. The approved registry assigns versioned identities without changing the audition payload. Only the neutral performance for each voice was heard as part of this audition; other delivery tags are not separate listening approvals. The approved WAVs were copied byte-for-byte, not synthesized again or uploaded.

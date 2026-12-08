@@ -3,12 +3,25 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+from generate_speech import approved_registry, read_json, reference_path
 from voice_audio import decode_wav, RATE
 
 
-def check(folder, allow_mock=False):
+def check(folder, allow_mock=False, *, allow_alternate=False):
     folder=Path(folder); m=json.loads((folder/'timeline.json').read_text(encoding='utf-8'))
     assert allow_mock or not m['mock'], 'Test tones cannot be published.'
+    provider = m.get('provider')
+    alternate = m.get('voice_status') == 'alternate' or (provider == 'openrouter' and m.get('voice_status') != 'approved')
+    assert allow_alternate or not alternate, 'Alternate voices are not approved; use --allow-alternate for preview QA only.'
+    if provider == 'openrouter' and not alternate:
+        registry = approved_registry(provider)
+        assert (registry.get('status') == 'approved' and m['model'] == registry['model']
+                and read_json(folder/'voices.snapshot.json') == registry), 'Expected the approved OpenRouter registry.'
+        for turn in m['turns']:
+            speaker = turn['speaker']
+            profile = registry['characters'].get(speaker, {})
+            assert (turn['voice'] == profile.get('voice') and turn['identity'] == profile.get('identity')
+                    and turn.get('voice_reference') == reference_path(provider, speaker)), 'Turn does not match the approved OpenRouter voice.'
     data=(folder/'voiceover.wav').read_bytes(); track=decode_wav(data)
     assert hashlib.sha256(data).hexdigest()==m['audio_sha256']
     assert len(track)==m['total_samples'] and abs(len(track)/RATE-m['duration_seconds'])<1e-6
@@ -31,7 +44,10 @@ def check(folder, allow_mock=False):
     for v in mouth['turns']:
         t=turns[v['turn_id']]; assert v['speaker']==t['speaker'] and v['start']==t['start'] and v['fps']==30
         assert len(v['openness'])==((t['end_sample']-t['start_sample']+799)//800) and all(0<=x<=1 for x in v['openness'])
-    print(f'PASS: {len(turns)} turns, {len(caps["cues"])} cues, {len(track)/RATE:.3f}s, exact WAV samples, captions and mouth envelope. Mock={m["mock"]}')
+    status = ' Alternate voice preview only.' if alternate else ''
+    print(f'PASS: {len(turns)} turns, {len(caps["cues"])} cues, {len(track)/RATE:.3f}s, exact WAV samples, captions and mouth envelope. Mock={m["mock"]}{status}')
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('folder'); p.add_argument('--allow-mock',action='store_true'); a=p.parse_args(); check(a.folder,a.allow_mock)
+    p=argparse.ArgumentParser(); p.add_argument('folder'); p.add_argument('--allow-mock',action='store_true')
+    p.add_argument('--allow-alternate',action='store_true',help='Validate a noncanonical voice preview')
+    a=p.parse_args(); check(a.folder,a.allow_mock,allow_alternate=a.allow_alternate)

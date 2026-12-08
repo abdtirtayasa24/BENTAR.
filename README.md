@@ -1,6 +1,6 @@
 # BENTAR. — Pi Coding skill runtime v3.0
 
-This workspace installs the complete BENTAR. creative and Gemini TTS skill at `.agents/skills/bentar/`. No Pi extension or custom slash-command registration is needed for supported Pi versions. All visual assets, voice profiles, scripts, tests, schemas and creative references live in that skill. Root files provide workspace setup only.
+This workspace installs the BENTAR. creative and speech-generation skill at `.agents/skills/bentar/`. No Pi extension or custom slash-command registration is needed for supported Pi versions. The skill contains the visual assets and runtime. The workspace `voice-references/` folder holds approved recordings and the OpenRouter registry.
 
 ## Setup
 
@@ -48,12 +48,22 @@ uv run python .agents/skills/bentar/scripts/check_voice.py episodes/demo-test/au
 ```
 Use new output folders for repeated runs; no overwrite. Real speech generation uses the same command without `--mock`; use `--dry-run` first for zero API calls. See `.agents/skills/bentar/VOICE.md` for all rules.
 
+## Voice provider selection
+
+Gemini remains the default. The approved OpenRouter cast for the [free HeyGen model](https://openrouter.ai/heygen/heygen-voice-1-turbo:free) is **TIR/Bram, NOL/Weston, KOMA/Nadine, RUSUH/Gareth**. With `OPENROUTER_API_KEY` in `.env` and FFmpeg on PATH, select it directly with `--openrouter` or enable it as a fallback with `--openrouter-fallback` (no voice map needed):
+
+```bash
+python .agents/skills/bentar/scripts/generate_speech.py --dialogue episodes/<slug>/dialogue.json --output episodes/<slug>/audio --openrouter-fallback --dry-run
+```
+
+Remove `--dry-run` to run. On HTTP 429 or exhausted transient Gemini retries, fallback starts the **entire** take from turn one if the shared request budget can cover it. It never mixes providers or switches to a paid model. Approved packages record the actual provider and per-turn listening reference. Existing `--openrouter-preview VOICE_MAP` and `--openrouter-fallback VOICE_MAP` calls still generate unapproved previews if they use that map. See the [voice workflow](.agents/skills/bentar/VOICE.md#openrouter-generation-fallback-and-previews).
+
 ## Runtime separation
 
 - `.agents/skills/bentar/`: portable, versioned skill and assets. Copy the whole folder into another project's `.agents/skills/` to reuse.
 - `.env`: private workspace configuration.
-- `.cache/bentar/gemini/`: cached raw WAVs; no automatic provider fallback.
+- `.cache/bentar/gemini/` and `.cache/bentar/openrouter/`: independent caches. No fallback without explicit CLI opt-in.
 - `episodes/`: generated audio, composition sources, QA notes, rendered MP4s.
-- `voice-references/`: owner-approved reference WAVs and approval record, not voice cloning input.
+- [`voice-references/gemini/`](voice-references/gemini/) and [`voice-references/openrouter/`](voice-references/openrouter/): owner-approved reference WAVs and archived audition metadata. These recordings are never sent to a speech provider. Copy `voice-references/` with the skill when moving the approved OpenRouter setup to a new workspace.
 
-Runtime outputs, secrets and caches are ignored by Git by default; export or explicitly version episode sources if wanted. No actual Gemini narration, runtime Pi executable, HyperFrames renderer, or MP4 is bundled. Voice IDs and provider contract are preserved from v2; live API and final rendering require local verification. See skill `VALIDATION.md`.
+Runtime outputs, secrets and caches are ignored by Git by default; export or explicitly version episode sources if wanted. The Pi executable, the HyperFrames renderer, and episode MP4s are not bundled. See [`voice-references/approval.md`](voice-references/approval.md) and the skill's `VALIDATION.md`.

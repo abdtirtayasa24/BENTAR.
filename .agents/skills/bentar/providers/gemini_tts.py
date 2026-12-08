@@ -11,6 +11,10 @@ class TTSError(RuntimeError):
     pass
 
 
+class TTSUnavailable(TTSError):
+    """A transient provider failure is eligible for an explicitly enabled fallback."""
+
+
 def payload(model, voice, transcript, style):
     return {
         'model': model,
@@ -57,11 +61,13 @@ class GeminiTTS:
                     return extract_audio(json.load(response))
             except urllib.error.HTTPError as exc:
                 if exc.code == 429:
-                    raise TTSError('HTTP 429: quota/rate limit. Stopping; no provider or voice fallback.') from None
-                if exc.code not in (500, 502, 503, 504) or attempt == 2:
-                    raise TTSError(f'Gemini HTTP {exc.code}. Check key, model availability, billing, or request schema. No fallback.') from None
+                    raise TTSUnavailable('Gemini HTTP 429: quota/rate limit.') from None
+                if exc.code not in (500, 502, 503, 504):
+                    raise TTSError(f'Gemini HTTP {exc.code}. Check key, model availability, billing, or request schema.') from None
+                if attempt == 2:
+                    raise TTSUnavailable(f'Gemini HTTP {exc.code} after bounded retries.') from None
             except (urllib.error.URLError, TimeoutError):
                 if attempt == 2:
-                    raise TTSError('Gemini network error after bounded retries.') from None
+                    raise TTSUnavailable('Gemini network error after bounded retries.') from None
             time.sleep(2 ** attempt)
         raise TTSError('Gemini request failed.')
