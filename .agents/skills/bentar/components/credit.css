@@ -16,8 +16,8 @@
 #bentar-credit .bentar-credit__badge {
   all: initial;
   position: absolute;
+  top: var(--bentar-safe-top);
   right: var(--bentar-safe-right);
-  bottom: var(--bentar-safe-bottom);
   padding: 8px 16px;
   background-color: var(--bentar-brand-background);
   color: var(--bentar-brand-alternative-light);

@@ -102,7 +102,7 @@ def check_credit_css() -> None:
         '#bentar-credit': {'position': 'absolute', 'inset': '0', 'z-index': 'var(--bentar-credit-z-index)'},
         '#bentar-credit .bentar-credit__badge': {
             'position': 'absolute', 'right': 'var(--bentar-safe-right)',
-            'bottom': 'var(--bentar-safe-bottom)', 'color': 'var(--bentar-brand-alternative-light)',
+            'top': 'var(--bentar-safe-top)', 'color': 'var(--bentar-brand-alternative-light)',
             'background-color': 'var(--bentar-brand-background)', 'padding': '8px 16px',
             'font': 'var(--bentar-credit-weight) var(--bentar-credit-size)/1.125 var(--bentar-headline)',
         },
@@ -113,6 +113,8 @@ def check_credit_css() -> None:
         match = re.search(rf'{re.escape(selector)}\s*\{{([^}}]*)\}}', css)
         require(match is not None and expected.items() <= declarations(match[1]).items(),
                 f'Credit CSS does not match the brand contract: {selector}')
+        if selector == '#bentar-credit .bentar-credit__badge':
+            require('bottom' not in declarations(match[1]), 'Credit CSS must not anchor the badge to the bottom')
     require(not re.search(r'\b(?:animation|transition)(?:-[\w-]+)?\s*:', css),
             'Credit CSS must not animate')
 
@@ -126,7 +128,7 @@ def check_library() -> None:
             ('#C8F560', '#111418', ['#F3F0E7', '#111418']), 'Brand palette changed')
     require(branding['credit'] == {
         'text': CREDIT, 'fontFamily': 'Space Grotesk', 'fontWeight': 600, 'fontSizePx': 32,
-        'rightPx': 160, 'bottomPx': 340, 'brandColor': '#C8F560', 'authorColor': '#F3F0E7',
+        'topPx': 160, 'rightPx': 160, 'brandColor': '#C8F560', 'authorColor': '#F3F0E7',
         'background': '#111418', 'zIndex': 10000,
     }, 'Credit tokens changed')
     css_tokens = declarations(text(SKILL / STYLES[0]).split('{', 1)[1])
@@ -136,7 +138,7 @@ def check_library() -> None:
         'brand-foreground': 'var(--bentar-lime)', 'brand-background': 'var(--bentar-ink)',
         'brand-alternative-light': 'var(--bentar-paper)', 'brand-alternative-dark': 'var(--bentar-ink)',
         'credit-weight': '600', 'credit-size': '32px', 'credit-z-index': '10000',
-        'safe-right': '160px', 'safe-bottom': '340px',
+        'safe-top': '160px', 'safe-right': '160px', 'safe-bottom': '340px',
     }.items():
         require(css_tokens.get(f'--bentar-{name}') == expected, f'CSS token mismatch: {name}')
     credit = only(Markup(text(SKILL / 'components/credit.html')).elements, 'id', 'bentar-credit')
@@ -199,7 +201,7 @@ def check_composition(index: Path) -> None:
     height = number(root.attrs.get('data-height'))
     require(width > 0 and height > 0, 'Root canvas must have positive dimensions')
     offsets = declarations(root.attrs.get('style') or '')
-    for axis, default, size in [('right', '160px', width), ('bottom', '340px', height)]:
+    for axis, default, size in [('top', '160px', height), ('right', '160px', width)]:
         offset = offsets.get(f'--bentar-safe-{axis}')
         if (width, height) == (1080, 1920):
             require(offset in (None, default), f'Portrait credit requires {axis}: {default}')
