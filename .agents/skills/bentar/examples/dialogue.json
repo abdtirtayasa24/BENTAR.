@@ -1,0 +1,14 @@
+{
+  "episode_id": "decode-001",
+  "title": "Kenapa AI Bisa Salah tapi Pede Banget?",
+  "turns": [
+    {"id":"t01","speaker":"tir","text":"Bentar, kenapa AI bisa salah tapi kedengeran yakin banget?","emotion":"skeptical","gap_after_ms":220},
+    {"id":"t02","speaker":"nol","text":"Karena jawaban yang lancar belum tentu jawaban yang benar.","emotion":"neutral"},
+    {"id":"t03","speaker":"tir","text":"Jadi, kalau bahasanya meyakinkan, bukan berarti faktanya udah dicek?","emotion":"skeptical"},
+    {"id":"t04","speaker":"nol","text":"Betul. Model bahasa menghasilkan teks berdasarkan pola dan konteks.","emotion":"neutral"},
+    {"id":"t05","speaker":"nol","text":"Kalau informasi yang dibutuhkan nggak ada, hasilnya masih bisa keliru.","emotion":"neutral","gap_after_ms":250},
+    {"id":"t06","speaker":"tir","text":"Berarti yang harus kita cek bukan cuma jawabannya, tapi sumbernya.","emotion":"reflective"},
+    {"id":"t07","speaker":"nol","text":"Tepat. Terutama untuk keputusan yang punya konsekuensi nyata.","emotion":"neutral"},
+    {"id":"t08","speaker":"tir","text":"Meyakinkan bukan berarti benar. Bentar, emang sesederhana itu?","emotion":"reflective","gap_after_ms":0}
+  ]
+}

@@ -1,0 +1,23 @@
+:root {
+  --bentar-ink: #111418;
+  --bentar-paper: #F3F0E7;
+  --bentar-lime: #C8F560;
+  --bentar-cyan: #58DDE7;
+  --bentar-violet: #B39AFB;
+  --bentar-coral: #FF7759;
+  --bentar-charcoal: #30343A;
+  --bentar-skin: #F6BC82;
+  --bentar-muted: #777C80;
+  --bentar-headline: "Space Grotesk", Arial, sans-serif;
+  --bentar-body: "Inter", Arial, sans-serif;
+  --bentar-mono: "IBM Plex Mono", monospace;
+  --bentar-safe-top: 160px;
+  --bentar-safe-right: 160px;
+  --bentar-safe-bottom: 340px;
+  --bentar-safe-left: 80px;
+  --bentar-space: 8px;
+  --bentar-headline-size: 112px;
+  --bentar-body-size: 48px;
+  --bentar-caption-size: 52px;
+  --bentar-label-size: 30px;
+}

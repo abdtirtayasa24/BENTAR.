@@ -1,0 +1,166 @@
+{
+  "version": "1.0.0",
+  "canonical": true,
+  "characters": [
+    {
+      "id": "tir",
+      "name": "TIR",
+      "role": "Analyst and host",
+      "accent": "#C8F560",
+      "defaultWidthPx": 460,
+      "persona": "skeptical, observant, ambitious, overthinks",
+      "catchphrase": "Bentar, kita breakdown dulu.",
+      "identityLock": [
+        "angular black hair",
+        "two round glasses",
+        "charcoal hoodie",
+        "lime collar and cords",
+        "black trousers",
+        "paper sneakers"
+      ],
+      "svg": "assets/characters/tir.svg",
+      "png": "assets/characters/tir.png",
+      "viewBox": [
+        0,
+        0,
+        320,
+        400
+      ],
+      "rigIds": [
+        "tir-root",
+        "tir-legs",
+        "tir-body",
+        "tir-arm-l",
+        "tir-arm-r",
+        "tir-head",
+        "tir-eyes",
+        "tir-glasses",
+        "tir-pupils",
+        "tir-brows",
+        "tir-mouth"
+      ],
+      "blinkLayer": "tir-pupils",
+      "sha256": {
+        "assets/characters/tir.svg": "af28b960cbda1b8fec544164d18833478137e580fd05ca28e775e577c7c269c7",
+        "assets/characters/tir.png": "49a1c7551a8df71fcbb728e3386dd6fdc5b011127fb2deedba2c0bc734c75960"
+      }
+    },
+    {
+      "id": "nol",
+      "name": "NOL",
+      "role": "Logic and evidence",
+      "accent": "#58DDE7",
+      "defaultWidthPx": 320,
+      "persona": "precise, literal, deadpan, misses emotional context",
+      "catchphrase": "Datanya mana?",
+      "identityLock": [
+        "rounded paper square",
+        "black visor",
+        "two cyan rectangular eyes",
+        "one cyan antenna",
+        "short limbs"
+      ],
+      "svg": "assets/characters/nol.svg",
+      "png": "assets/characters/nol.png",
+      "viewBox": [
+        0,
+        0,
+        320,
+        400
+      ],
+      "rigIds": [
+        "nol-root",
+        "nol-legs",
+        "nol-arm-l",
+        "nol-arm-r",
+        "nol-body",
+        "nol-antenna",
+        "nol-eyes",
+        "nol-mouth"
+      ],
+      "blinkLayer": "nol-eyes",
+      "sha256": {
+        "assets/characters/nol.svg": "903420d075eec19e7dfdff075581f9c86f8048d9ef1635f815117ff9739bb812",
+        "assets/characters/nol.png": "0b7ce37b5715f60980cf0fe263ce2db310cdce0a1135e341ae8ef9337162674b"
+      }
+    },
+    {
+      "id": "koma",
+      "name": "KOMA",
+      "role": "Question and philosophy",
+      "accent": "#B39AFB",
+      "defaultWidthPx": 330,
+      "persona": "reflective, empathetic, curious, overthinks ambiguity",
+      "catchphrase": "Tapi... kenapa?",
+      "identityLock": [
+        "violet comma tail down-left",
+        "two oval eyes",
+        "two floating oval hands",
+        "no legs",
+        "oval shadow"
+      ],
+      "svg": "assets/characters/koma.svg",
+      "png": "assets/characters/koma.png",
+      "viewBox": [
+        0,
+        0,
+        320,
+        400
+      ],
+      "rigIds": [
+        "koma-root",
+        "koma-shadow",
+        "koma-body",
+        "koma-arm-l",
+        "koma-arm-r",
+        "koma-eyes",
+        "koma-brows",
+        "koma-mouth"
+      ],
+      "blinkLayer": "koma-eyes",
+      "sha256": {
+        "assets/characters/koma.svg": "dde2e508176b922a9f56d42be9830c6f7238019d492d7339b7551b82bc6203a7",
+        "assets/characters/koma.png": "b6513ddd3a339524f778abfcd116f1184c8f52b3c37166758874c4f9b5d97a6d"
+      }
+    },
+    {
+      "id": "rusuh",
+      "name": "RUSUH",
+      "role": "Chaos and satire",
+      "accent": "#FF7759",
+      "defaultWidthPx": 340,
+      "persona": "impulsive, sarcastic, playful, can derail",
+      "catchphrase": "Lah, terus ngapain ribet?",
+      "identityLock": [
+        "coral jagged starburst",
+        "two dark oval eyes",
+        "angled brows",
+        "paper grin",
+        "dark stick limbs"
+      ],
+      "svg": "assets/characters/rusuh.svg",
+      "png": "assets/characters/rusuh.png",
+      "viewBox": [
+        0,
+        0,
+        320,
+        400
+      ],
+      "rigIds": [
+        "rusuh-root",
+        "rusuh-legs",
+        "rusuh-arm-l",
+        "rusuh-arm-r",
+        "rusuh-body",
+        "rusuh-eyes",
+        "rusuh-brows",
+        "rusuh-mouth"
+      ],
+      "blinkLayer": "rusuh-eyes",
+      "sha256": {
+        "assets/characters/rusuh.svg": "b2865fa094501f6bff1e8ea00c7a00a9c1e724fcfa81f80015300ee48c253042",
+        "assets/characters/rusuh.png": "83dc72aeed7c20355bd849babec5f8991184784b5d447e2a425437451695b134"
+      }
+    }
+  ]
+}
