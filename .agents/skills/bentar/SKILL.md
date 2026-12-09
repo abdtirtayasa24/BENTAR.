@@ -35,3 +35,7 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 - If explicitly requested, use `--openrouter-preview VOICE_MAP` for a separate audition. Supplying a voice map to `--openrouter-fallback` also produces only a preview if fallback is used. Neither custom-map mode grants voice approval.
 - Validate using `python .agents/skills/bentar/scripts/check_voice.py episodes/<slug>/audio`, listen, then align scenes to `audio/timeline.json`, captions to reviewed `audio/captions.json` and mouth movement to `audio/mouth.json`. Use one combined WAV. Never deliver mock tones as speech or silently swap voices; if key/quota is unavailable, retain dialogue and source, report blocker.
 - Render with installed HyperFrames skill; deliver MP4 only if actually rendered and checked. Report estimated sub-turn caption alignment if not corrected, voice approvals, requests/cache, actual duration and blockers.
+
+## Series-specific guidelines
+When a production request contains an episode title matching `BACOTIN <PROGRAMMING LANGUAGE>`, read and follow `references/series/BACOTIN.md` before starting production.
+The BACOTIN guideline supplements all existing BENTAR. production requirements. The agent must autonomously research, fact-check, develop, and produce the episode without requiring the user to provide roast material.
