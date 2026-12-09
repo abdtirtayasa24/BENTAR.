@@ -33,6 +33,10 @@ Then type inside the interactive Pi prompt (not the shell):
 ```
 If project trust is requested, review the repository before trusting it. If a running Pi session does not list the skill, use `/reload` or restart Pi. Check for naming conflicts, disabled discovery, or an outdated Pi release. For diagnosis, launch `pi --skill .agents/skills/bentar` from the root. Official docs: https://github.com/earendil-works/pi/blob/main/packages/coding-agent/docs/skills.md .
 
+## Visual defaults
+
+New episodes use the [top-center credit badge](.agents/skills/bentar/BRAND.md#mandatory-video-attribution) and the [full-canvas layout rules](.agents/skills/bentar/DESIGN.md#frame-and-layout). See the [1080×1920 placement sample](.agents/skills/bentar/examples/credit-top-center.png). Existing exports are unchanged; if you choose to re-export an older source under the current contract, refresh its copied `assets/tokens.css` and `components/credit.css` before running `check_brand.py`.
+
 ## Validate / audition (run at workspace root)
 ```bash
 uv run python .agents/skills/bentar/scripts/check_assets.py

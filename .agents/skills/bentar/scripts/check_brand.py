@@ -101,8 +101,8 @@ def check_credit_css() -> None:
         '@font-face': {'font-family': '"Space Grotesk"', 'src': f'url("../{FONT}") format("woff2")'},
         '#bentar-credit': {'position': 'absolute', 'inset': '0', 'z-index': 'var(--bentar-credit-z-index)'},
         '#bentar-credit .bentar-credit__badge': {
-            'position': 'absolute', 'right': 'var(--bentar-safe-right)',
-            'top': 'var(--bentar-safe-top)', 'color': 'var(--bentar-brand-alternative-light)',
+            'position': 'absolute', 'left': '50%', 'transform': 'translateX(-50%)',
+            'top': 'var(--bentar-credit-top)', 'color': 'var(--bentar-brand-alternative-light)',
             'background-color': 'var(--bentar-brand-background)', 'padding': '8px 16px',
             'font': 'var(--bentar-credit-weight) var(--bentar-credit-size)/1.125 var(--bentar-headline)',
         },
@@ -114,7 +114,8 @@ def check_credit_css() -> None:
         require(match is not None and expected.items() <= declarations(match[1]).items(),
                 f'Credit CSS does not match the brand contract: {selector}')
         if selector == '#bentar-credit .bentar-credit__badge':
-            require('bottom' not in declarations(match[1]), 'Credit CSS must not anchor the badge to the bottom')
+            require(not {'right', 'bottom'}.intersection(declarations(match[1])),
+                    'Credit CSS must not anchor the badge to the right or bottom')
     require(not re.search(r'\b(?:animation|transition)(?:-[\w-]+)?\s*:', css),
             'Credit CSS must not animate')
 
@@ -128,7 +129,7 @@ def check_library() -> None:
             ('#C8F560', '#111418', ['#F3F0E7', '#111418']), 'Brand palette changed')
     require(branding['credit'] == {
         'text': CREDIT, 'fontFamily': 'Space Grotesk', 'fontWeight': 600, 'fontSizePx': 32,
-        'topPx': 160, 'rightPx': 160, 'brandColor': '#C8F560', 'authorColor': '#F3F0E7',
+        'topPx': 48, 'horizontalAlignment': 'center', 'brandColor': '#C8F560', 'authorColor': '#F3F0E7',
         'background': '#111418', 'zIndex': 10000,
     }, 'Credit tokens changed')
     css_tokens = declarations(text(SKILL / STYLES[0]).split('{', 1)[1])
@@ -137,7 +138,7 @@ def check_library() -> None:
         'headline': '"Space Grotesk", Arial, sans-serif',
         'brand-foreground': 'var(--bentar-lime)', 'brand-background': 'var(--bentar-ink)',
         'brand-alternative-light': 'var(--bentar-paper)', 'brand-alternative-dark': 'var(--bentar-ink)',
-        'credit-weight': '600', 'credit-size': '32px', 'credit-z-index': '10000',
+        'credit-top': '48px', 'credit-weight': '600', 'credit-size': '32px', 'credit-z-index': '10000',
         'safe-top': '160px', 'safe-right': '160px', 'safe-bottom': '340px',
     }.items():
         require(css_tokens.get(f'--bentar-{name}') == expected, f'CSS token mismatch: {name}')
@@ -200,14 +201,12 @@ def check_composition(index: Path) -> None:
     width = number(root.attrs.get('data-width'))
     height = number(root.attrs.get('data-height'))
     require(width > 0 and height > 0, 'Root canvas must have positive dimensions')
-    offsets = declarations(root.attrs.get('style') or '')
-    for axis, default, size in [('top', '160px', height), ('right', '160px', width)]:
-        offset = offsets.get(f'--bentar-safe-{axis}')
-        if (width, height) == (1080, 1920):
-            require(offset in (None, default), f'Portrait credit requires {axis}: {default}')
-        else:
-            require(bool(offset and re.fullmatch(r'[0-9]+px', offset)) and
-                    0 < number(offset[:-2]) < size, f'Set a valid --bentar-safe-{axis} on the root')
+    top = declarations(root.attrs.get('style') or '').get('--bentar-credit-top')
+    if (width, height) == (1080, 1920):
+        require(top in (None, '48px'), 'Portrait credit requires top: 48px')
+    else:
+        require(top is not None and re.fullmatch(r'[0-9]+px', top) is not None and
+                0 < number(top[:-2]) < height, 'Set a valid --bentar-credit-top on the root')
 
     head = next((node for node in page.elements if node.tag == 'head'), None)
     for file in STYLES:

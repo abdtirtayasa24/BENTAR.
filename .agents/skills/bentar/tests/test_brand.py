@@ -57,9 +57,11 @@ class BrandTests(unittest.TestCase):
             logo.write_bytes(original)
             css = library / 'components/credit.css'
             original_css = css.read_text()
-            for old, new in [('right: var(--bentar-safe-right)', 'right: 0px'),
-                             ('top: var(--bentar-safe-top)', 'bottom: var(--bentar-safe-bottom)'),
-                             ('top: var(--bentar-safe-top);', 'top: var(--bentar-safe-top); bottom: 0;')]:
+            for old, new in [('left: 50%;', 'right: 160px;'),
+                             ('transform: translateX(-50%);', 'transform: none;'),
+                             ('top: var(--bentar-credit-top);', 'top: var(--bentar-safe-top);'),
+                             ('left: 50%;', 'left: 50%; right: 0;'),
+                             ('left: 50%;', 'left: 50%; bottom: 0;')]:
                 with self.subTest(placement=new):
                     css.write_text(original_css.replace(old, new))
                     with self.assertRaisesRegex(BrandError, 'Credit CSS'):
@@ -96,23 +98,23 @@ class BrandTests(unittest.TestCase):
             check_composition(self.index)
 
     def test_rejects_portrait_offset_override(self):
-        for axis in ('top', 'right'):
-            with self.subTest(axis=axis):
-                self.write_project(root=('data-start="0" data-duration="12.5" '
-                                         'data-width="1080" data-height="1920" '
-                                         f'style="--bentar-safe-{axis}: 0px"'))
-                with self.assertRaisesRegex(BrandError, f'Portrait credit requires {axis}'):
+        root = 'data-start="0" data-duration="12.5" data-width="1080" data-height="1920"'
+        for top in ('0px', '160px'):
+            with self.subTest(top=top):
+                self.write_project(root=f'{root} style="--bentar-credit-top: {top}"')
+                with self.assertRaisesRegex(BrandError, 'Portrait credit requires top: 48px'):
                     check_composition(self.index)
+        self.write_project(root=f'{root} style="--bentar-credit-top: 48px; --bentar-safe-top: 160px"')
+        check_composition(self.index)
 
-    def test_other_formats_require_explicit_safe_area_offsets(self):
+    def test_other_formats_require_explicit_credit_top_offset(self):
         root = 'data-start="0" data-duration="12.5" data-width="1920" data-height="1080"'
-        self.write_project(root=root)
-        with self.assertRaises(BrandError):
-            check_composition(self.index)
-        self.write_project(root=f'{root} style="--bentar-safe-right: 96px; --bentar-safe-bottom: 72px"')
-        with self.assertRaisesRegex(BrandError, '--bentar-safe-top'):
-            check_composition(self.index)
-        self.write_project(root=f'{root} style="--bentar-safe-right: 96px; --bentar-safe-top: 72px"')
+        for style in ('--bentar-safe-top: 72px', '--bentar-credit-top: 0px', '--bentar-credit-top: 1080px'):
+            with self.subTest(style=style):
+                self.write_project(root=f'{root} style="{style}"')
+                with self.assertRaisesRegex(BrandError, '--bentar-credit-top'):
+                    check_composition(self.index)
+        self.write_project(root=f'{root} style="--bentar-credit-top: 32px"')
         check_composition(self.index)
 
 
