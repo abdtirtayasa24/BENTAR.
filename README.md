@@ -54,13 +54,20 @@ Use new output folders for repeated runs; no overwrite. Real speech generation u
 
 ## Voice provider selection
 
-Gemini remains the default. The approved OpenRouter cast for the [free HeyGen model](https://openrouter.ai/heygen/heygen-voice-1-turbo:free) is **TIR/Bram, NOL/Weston, KOMA/Nadine, RUSUH/Gareth**. With `OPENROUTER_API_KEY` in `.env` and FFmpeg on PATH, select it directly with `--openrouter` or enable it as a fallback with `--openrouter-fallback` (no voice map needed):
+Direct Gemini remains the default. To use OpenRouter, set `OPENROUTER_API_KEY` and choose an `OPENROUTER_TTS_MODEL` in `.env`:
+
+| `OPENROUTER_TTS_MODEL` | Cast and requirements |
+|---|---|
+| `heygen/heygen-voice-1-turbo:free` (default if unset) | Approved TIR/Bram, NOL/Weston, KOMA/Nadine, RUSUH/Gareth. Requires FFmpeg. |
+| `google/gemini-3.8-flash-tts` | Paid; reuses the Gemini voice registry (TIR/Fenrir, NOL/Charon, KOMA/Sulafat, RUSUH/Puck) and all delivery styles. No FFmpeg needed for speech generation. |
+
+Use `--openrouter` to start with the configured model, or `--openrouter-fallback` to try the direct Gemini API first. Start with a dry run:
 
 ```bash
 python .agents/skills/bentar/scripts/generate_speech.py --dialogue episodes/<slug>/dialogue.json --output episodes/<slug>/audio --openrouter-fallback --dry-run
 ```
 
-Remove `--dry-run` to run. On HTTP 429 or exhausted transient Gemini retries, fallback starts the **entire** take from turn one if the shared request budget can cover it. It never mixes providers or switches to a paid model. Approved packages record the actual provider and per-turn listening reference. Existing `--openrouter-preview VOICE_MAP` and `--openrouter-fallback VOICE_MAP` calls still generate unapproved previews if they use that map. See the [voice workflow](.agents/skills/bentar/VOICE.md#openrouter-generation-fallback-and-previews).
+Remove `--dry-run` to run. On HTTP 429 or exhausted transient Gemini retries, fallback starts the **entire** take from turn one if the shared request budget can cover it. It never mixes providers or substitutes another OpenRouter model. Gemini via OpenRouter is marked `alternate` until that route has its own listening approval; use `check_voice.py <folder> --allow-alternate` for preview QA. Custom voice maps (`--openrouter-preview VOICE_MAP` and `--openrouter-fallback VOICE_MAP`) remain HeyGen-only previews. See the [voice workflow](.agents/skills/bentar/VOICE.md#openrouter-generation-fallback-and-previews).
 
 ## Runtime separation
 

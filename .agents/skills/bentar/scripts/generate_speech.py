@@ -24,8 +24,9 @@ WORKSPACE = workspace_root()
 sys.path.insert(0, str(ROOT))
 from providers.gemini_tts import GeminiTTS, TTSError, TTSUnavailable, payload
 from providers.openrouter_tts import (
-    DELIVERY_TAGS, MODEL as OPENROUTER_MODEL, VOICES as OPENROUTER_VOICES,
-    OpenRouterTTS, payload as openrouter_payload,
+    DELIVERY_TAGS, GEMINI_MODEL as OPENROUTER_GEMINI_MODEL, HEYGEN_MODEL, RESPONSE_FORMATS,
+    VOICES as OPENROUTER_VOICES, OpenRouterTTS, gemini_payload as openrouter_gemini_payload,
+    payload as openrouter_payload,
 )
 from voice_audio import RATE, decode_wav, wav_bytes, normalize, silence, envelope, mock_audio
 
@@ -48,7 +49,7 @@ def write_json(p, data):
     p.write_text(json.dumps(data, ensure_ascii=False, indent=2)+'\n', encoding='utf-8')
 
 
-def get_key(name='GEMINI_API_KEY'):
+def get_setting(name):
     if os.environ.get(name): return os.environ[name].strip()
     env = WORKSPACE / '.env'
     if env.is_file():
@@ -57,6 +58,10 @@ def get_key(name='GEMINI_API_KEY'):
             if sep and key.strip() == name:
                 return value.strip().strip('"\'')
     return ''
+
+
+def get_key(name='GEMINI_API_KEY'):
+    return get_setting(name)
 
 
 def validate(data, registry):
@@ -85,7 +90,8 @@ def validate(data, registry):
         for field, low, high in [('gap_after_ms',0,5000),('take',1,999)]:
             if field in t and (type(t[field]) is not int or not low <= t[field] <= high): raise ValueError(f'Invalid {field}.')
     if not ((provider == 'gemini' and model in ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'))
-            or (provider == 'openrouter' and model == OPENROUTER_MODEL and registry['status'] in ('approved', 'alternate'))):
+            or (provider == 'openrouter' and model in RESPONSE_FORMATS
+                and (registry['status'] == 'alternate' or (model == HEYGEN_MODEL and registry['status'] == 'approved')))):
         raise ValueError('Unsupported speech provider or model.')
     a=registry['audio']
     if (a['sample_rate'],a['channels'],a['sample_width'],a['fps']) != (24000,1,2,30): raise ValueError('Unsupported audio format or fps.')
@@ -111,17 +117,33 @@ def alternate_registry(dialogue, primary, voices):
                              identity=f'{speaker.upper()}/preview-heygen-{voice}',
                              delivery_tags=DELIVERY_TAGS.get(speaker, {}).copy())
                 for speaker, voice in voices.items()}
-    return dict(primary, provider='openrouter', model=OPENROUTER_MODEL, status='alternate',
+    return dict(primary, provider='openrouter', model=HEYGEN_MODEL, status='alternate',
                 characters=profiles)
+
+
+def openrouter_registry(dialogue, primary, voice_map):
+    model = get_setting('OPENROUTER_TTS_MODEL') or HEYGEN_MODEL
+    if model not in RESPONSE_FORMATS:
+        raise ValueError(f'OPENROUTER_TTS_MODEL must be {HEYGEN_MODEL} or {OPENROUTER_GEMINI_MODEL}.')
+    if model == OPENROUTER_GEMINI_MODEL:
+        if voice_map is not None:
+            raise ValueError('OpenRouter voice maps are only supported with the free HeyGen model.')
+        # Reuse the Gemini settings, not the direct API audition's approval.
+        return dict(primary, provider='openrouter', model=model, status='alternate')
+    if voice_map is not None:
+        return alternate_registry(dialogue, primary, read_json(voice_map))
+    return approved_registry('openrouter')
 
 
 def request_for(t, r):
     p = r['characters'][t['speaker']]
     transcript = t.get('spoken_text', t['text'])
     emotion = t.get('emotion', 'neutral')
-    if r['provider'] == 'openrouter':
+    if r['provider'] == 'openrouter' and r['model'] == HEYGEN_MODEL:
         return openrouter_payload(p['voice'], transcript, p['delivery_tags'].get(emotion))
     style = ' '.join([r['global_style'],p['style'],p['emotions'][emotion]])
+    if r['provider'] == 'openrouter':
+        return openrouter_gemini_payload(p['voice'], transcript, style)
     return payload(r['model'],p['voice'],transcript,style)
 
 
@@ -245,10 +267,10 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     group=p.add_mutually_exclusive_group(required=True); group.add_argument('--dialogue',type=Path); group.add_argument('--audition',action='store_true')
     modes=p.add_mutually_exclusive_group()
-    modes.add_argument('--openrouter', action='store_true', help='Generate with the approved OpenRouter cast')
-    modes.add_argument('--openrouter-preview', type=Path, metavar='VOICE_MAP', help='Generate a noncanonical alternate take directly')
+    modes.add_argument('--openrouter', action='store_true', help='Generate with the model set in OPENROUTER_TTS_MODEL')
+    modes.add_argument('--openrouter-preview', type=Path, metavar='VOICE_MAP', help='Generate a HeyGen alternate take with a custom voice map')
     modes.add_argument('--openrouter-fallback', nargs='?', const=True, type=Path, metavar='VOICE_MAP',
-                       help='Try Gemini first; restart with approved OpenRouter voices, or preview a supplied voice map')
+                       help='Try Gemini first; restart with the configured OpenRouter model, optionally with a HeyGen voice map')
     modes.add_argument('--mock',action='store_true',help='Offline TEST TONES, not speech. Never for publishing.')
     p.add_argument('--output',type=Path,required=True); p.add_argument('--registry',type=Path,default=ROOT/'voices.json'); p.add_argument('--cache',type=Path); p.add_argument('--max-requests',type=int,default=12); p.add_argument('--dry-run',action='store_true')
     a=p.parse_args()
@@ -261,13 +283,9 @@ def main():
         alt_cache = a.cache/'openrouter' if a.cache else WORKSPACE/'.cache/bentar/openrouter'
         direct_openrouter = a.openrouter or a.openrouter_preview is not None
         alternate = None
-        if a.openrouter or a.openrouter_fallback is True:
-            alternate = approved_registry('openrouter')
-        else:
-            voice_map = a.openrouter_preview or a.openrouter_fallback
-            if voice_map:
-                alternate = alternate_registry(d, r, read_json(voice_map))
-        if alternate is not None:
+        if direct_openrouter or a.openrouter_fallback:
+            voice_map = a.openrouter_preview or (None if a.openrouter_fallback is True else a.openrouter_fallback)
+            alternate = openrouter_registry(d, r, voice_map)
             validate(d, alternate)
         if direct_openrouter:
             r, cache = alternate, alt_cache

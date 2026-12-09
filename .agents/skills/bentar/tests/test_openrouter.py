@@ -2,6 +2,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import sys
@@ -18,6 +19,8 @@ from providers.gemini_tts import GeminiTTS, TTSError, TTSUnavailable
 from providers.openrouter_tts import OpenRouterTTS
 from voice_audio import decode_wav, mock_audio
 
+GEMINI_MODEL = 'google/gemini-3.8-flash-tts'
+
 
 class OpenRouterTests(unittest.TestCase):
     def setUp(self):
@@ -29,6 +32,11 @@ class OpenRouterTests(unittest.TestCase):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
         self.folder = Path(temp.name)
+        registry_path = Path('voice-references/openrouter/voices.approved.json')
+        (self.folder / registry_path).parent.mkdir(parents=True)
+        shutil.copyfile(WORKSPACE / registry_path, self.folder / registry_path)
+        self.enterContext(patch('generate_speech.WORKSPACE', self.folder))
+        self.enterContext(patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': ''}))
 
     def test_map_is_explicit_and_separate(self):
         self.assertEqual(self.registry['characters']['tir']['voice'], 'Fenrir')
@@ -192,6 +200,114 @@ class OpenRouterTests(unittest.TestCase):
             self.assertEqual(main(), 0)
         self.assertEqual(json.loads(stdout.getvalue())['model'], 'heygen/heygen-voice-1-turbo:free')
         key.assert_not_called()
+
+    def test_gemini_model_from_dotenv_reuses_every_profile_and_style(self):
+        (self.folder / '.env').write_text(f'OPENROUTER_TTS_MODEL="{GEMINI_MODEL}"\n', encoding='utf-8')
+        dialogue = audition(self.registry)
+        for turn in dialogue['turns']:
+            turn.update(emotion='skeptical', spoken_text='Nggak gitu.')
+        script = self.folder / 'dialogue.json'
+        script.write_text(json.dumps(dialogue), encoding='utf-8')
+        output = self.folder / 'out'
+        argv = ['generate_speech', '--dialogue', str(script), '--output', str(output), '--openrouter']
+        provider = Mock(requests=4)
+        provider.generate.return_value = mock_audio('OpenRouter Gemini voice stub')
+        with patch.object(sys, 'argv', argv), patch('generate_speech.OpenRouterTTS', return_value=provider), \
+             patch('generate_speech.GeminiTTS') as primary:
+            self.assertEqual(main(), 0)
+        primary.assert_not_called()
+        snapshot = read_json(output / 'voices.snapshot.json')
+        self.assertEqual(snapshot, dict(self.registry, provider='openrouter', model=GEMINI_MODEL, status='alternate'))
+        for turn, call in zip(dialogue['turns'], provider.generate.call_args_list, strict=True):
+            native = request_for(turn, self.registry)
+            text = native['input'][0]['content'][0]
+            body = call.args[0]
+            self.assertEqual(body, {
+                'model': GEMINI_MODEL, 'input': turn['spoken_text'], 'response_format': 'wav',
+                'voice': native['generation_config']['speech_config'][0]['voice'],
+                'instructions': text['annotations'][0]['style'],
+            })
+            self.assertNotEqual(cache_key(native, turn, self.registry), cache_key(body, turn, snapshot))
+        timeline = read_json(output / 'timeline.json')
+        self.assertEqual((timeline['provider'], timeline['model'], timeline['voice_status']),
+                         ('openrouter', GEMINI_MODEL, 'alternate'))
+        self.assertTrue(all('voice_reference' not in turn for turn in timeline['turns']))
+        with self.assertRaisesRegex(AssertionError, 'Alternate'):
+            check(output)
+        check(output, allow_alternate=True)
+
+    def test_gemini_fallback_dry_run_uses_environment_over_dotenv(self):
+        (self.folder / '.env').write_text('OPENROUTER_TTS_MODEL=heygen/heygen-voice-1-turbo:free\n', encoding='utf-8')
+        argv = ['generate_speech', '--audition', '--output', str(self.folder / 'out'), '--openrouter-fallback', '--dry-run']
+        stdout = io.StringIO()
+        with patch.object(sys, 'argv', argv), contextlib.redirect_stdout(stdout), \
+             patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': GEMINI_MODEL}), \
+             patch('generate_speech.GeminiTTS') as primary, patch('generate_speech.OpenRouterTTS') as router:
+            self.assertEqual(main(), 0)
+        primary.assert_not_called()
+        router.assert_not_called()
+        report = json.loads(stdout.getvalue())
+        self.assertEqual(report['provider'], 'gemini')
+        self.assertEqual(report['fallback']['model'], GEMINI_MODEL)
+        self.assertEqual(report['requests_sent'], 0)
+
+    def test_gemini_fallback_after_quota_renders_an_entire_openrouter_take(self):
+        output = self.folder / 'out'
+        argv = ['generate_speech', '--audition', '--output', str(output), '--openrouter-fallback',
+                '--max-requests', '6']
+        primary = Mock(requests=2)
+        primary.generate.side_effect = [mock_audio('Native Gemini tone'), TTSUnavailable('Gemini HTTP 429')]
+        router = Mock(requests=4)
+        router.generate.return_value = mock_audio('OpenRouter Gemini tone')
+        with patch.object(sys, 'argv', argv), patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': GEMINI_MODEL}), \
+             patch('generate_speech.get_key', return_value='test-key'), \
+             patch('generate_speech.GeminiTTS', return_value=primary), \
+             patch('generate_speech.OpenRouterTTS', return_value=router) as create:
+            self.assertEqual(main(), 0)
+        create.assert_called_once_with('test-key', 4)
+        bodies = [call.args[0] for call in router.generate.call_args_list]
+        self.assertEqual([body['voice'] for body in bodies], ['Fenrir', 'Charon', 'Sulafat', 'Puck'])
+        self.assertTrue(all(body['model'] == GEMINI_MODEL for body in bodies))
+        timeline = read_json(output / 'timeline.json')
+        self.assertEqual(timeline['cache_hits'], 0)
+        self.assertEqual(timeline['primary_api_requests'], 2)
+        self.assertEqual(timeline['api_requests'], 6)
+        self.assertEqual(len(list((self.folder / '.cache/bentar/gemini').glob('*.wav'))), 1)
+        check(output, allow_alternate=True)
+
+    def test_openrouter_rejects_invalid_models_and_gemini_voice_maps(self):
+        for model, mode, message in (
+            ('unrecognized/model', ['--openrouter'], 'OPENROUTER_TTS_MODEL'),
+            (GEMINI_MODEL, ['--openrouter-preview', 'voices.json'], 'voice maps'),
+            (GEMINI_MODEL, ['--openrouter-fallback', 'voices.json'], 'voice maps'),
+        ):
+            with self.subTest(model=model, mode=mode):
+                argv = ['generate_speech', '--audition', '--output', str(self.folder / 'out'), *mode]
+                stderr = io.StringIO()
+                with patch.object(sys, 'argv', argv), contextlib.redirect_stderr(stderr), \
+                     patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': model}), \
+                     patch('generate_speech.OpenRouterTTS') as router:
+                    self.assertEqual(main(), 1)
+                router.assert_not_called()
+                self.assertIn(message, stderr.getvalue())
+
+    def test_adapter_requests_gemini_wav_without_ffmpeg_and_validates_audio(self):
+        remote = Mock()
+        remote.headers.get_content_type.return_value = 'audio/wav'
+        wav = mock_audio('OpenRouter Gemini voice stub')
+        remote.read.side_effect = [wav, b'not a WAV']
+        client = OpenRouterTTS('test-key', 2)
+        body = {'model': GEMINI_MODEL, 'input': 'Bentar dulu.', 'voice': 'Fenrir',
+                'instructions': 'Relaxed and curious.', 'response_format': 'wav'}
+        with patch.object(client, 'open', return_value=contextlib.nullcontext(remote)) as request, \
+             patch('providers.openrouter_tts.shutil.which') as ffmpeg:
+            self.assertEqual(client.generate(body), wav)
+            sent = request.call_args.args[0]
+            self.assertEqual(sent.get_header('Accept'), 'audio/wav')
+            self.assertEqual(json.loads(sent.data), body)
+            with self.assertRaisesRegex(TTSError, 'WAV'):
+                client.generate(body)
+        ffmpeg.assert_not_called()
 
     @unittest.skipUnless(shutil.which('ffmpeg'), 'FFmpeg is required for real PCM resampling')
     def test_adapter_requests_free_pcm_and_converts_to_canonical_wav(self):
