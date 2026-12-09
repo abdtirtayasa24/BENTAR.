@@ -12,9 +12,11 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 1. `BRAND.md` (canonical identity and mandatory attribution), then `DESIGN.md` (visual identity gate).
 2. `tokens.json` and `characters.json` (machine-readable constants and asset identity).
 3. `references/CHARACTERS.md` (acting and rig contract), `references/MOTION.md` (production and QA).
-4. `VOICE.md`, `voices.json`, `schemas/dialogue.schema.json` and `examples/dialogue.json` (voice identity, transcript contract and generation).
-5. Installed HyperFrames skill and relevant subskills for CLI/animation/captions/audio. If unavailable, provide storyboard and source only if appropriate, explain missing renderer, and offer installation instructions from current official docs. Never fabricate a render.
-6. `examples/brief.md` for brief and beat schema. Inspect `assets/cast-lineup.png` if image vision available; use the canonical SVG files whether or not vision is available.
+4. `VOICE.md` (speech, approvals and measured timing).
+5. `AUDIO.md` (canonical non-speech audio, final mixing and audio QA).
+6. `voices.json`, `schemas/dialogue.schema.json` and `examples/dialogue.json` (voice registry and dialogue contract).
+7. Installed HyperFrames skill and relevant subskills for CLI/animation/captions/audio, including `media-use` for full episodes. If unavailable, provide storyboard and source only if appropriate, explain missing renderer, and offer installation instructions from current official docs. Never fabricate a render.
+8. `examples/brief.md` for brief and beat schema. Inspect `assets/cast-lineup.png` if image vision available; use the canonical SVG files whether or not vision is available.
 
 ## Execution rules
 - Accept a one-line topic; infer series, portrait, approximately 45 seconds and Indonesian conversational VO unless overridden; record assumptions in episode notes. Do not ask for creative details unnecessarily. Clarify only essential uncertainty or permission for costly/irreversible external actions.
@@ -22,7 +24,7 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 - Compose full-bleed on the entire canvas per `DESIGN.md`: the first frame, every settled beat and the end card must use the lower third for story-bearing content, not just decoration or captions. Put essential information clear of platform overlays without shrinking the entire composition into the safe area.
 - Brand authority is this skill; technical renderer authority is installed HyperFrames. Apply current CLI command syntax. If user requests only a storyboard or guidelines, stop there; don't render unwanted media.
 - Preserve original library, create new episode folder, perform QA, report real outputs and limitations. No fabricated claims, sources, metrics or render statuses. For factual topics verify with appropriate sources. Follow user brief when explicitly overridden and log exceptions.
-- User-facing result: episode title, series, actual duration, cast, render path if created, source/project path, branding/voice QA results and unresolved assumptions.
+- User-facing result: episode title, series, actual duration, cast, source/project path, render path if created and cleared for delivery, branding/voice/audio QA results, and unresolved assumptions. Include the audio artifacts and report specified in [AUDIO.md](AUDIO.md#quality-gate-and-delivery).
 
 ## Mandatory branding and delivery gate
 - Use the canonical brand assets from `assets/brand/` when a logo or wordmark is shown. In every generated video, including silent video, mount `components/credit.html` with `components/credit.css`, `assets/tokens.css` and the bundled local Space Grotesk font per `references/MOTION.md`. Keep `BENTAR. by abdtirtayasa24` static at the canvas's top center (`top: 48px`, center x=540 for 1080×1920).
@@ -31,10 +33,14 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 
 ## Mandatory voice-first execution
 - Use one owner-approved registry for each production take. Direct Gemini (`voices.json`: Fenrir, Charon, Sulafat, Puck) is the default. `--openrouter` and `--openrouter-fallback` use `OPENROUTER_TTS_MODEL` from the shell or workspace `.env`: free HeyGen by default (approved Bram, Weston, Nadine, Gareth), or paid `google/gemini-3.8-flash-tts` (reuses the Gemini settings, preview only until separately approved for the OpenRouter route). Use the actual provider and model's listening references; see workspace `voice-references/approval.md`. Do not change approved settings or references without authorization from Abdul F. Tirtayasa. Never mix providers in a take or substitute an unapproved voice.
-- If audio is requested or implied, create `episodes/<slug>/dialogue.json` and dry-run `python .agents/skills/bentar/scripts/generate_speech.py --dialogue episodes/<slug>/dialogue.json --output episodes/<slug>/audio --dry-run`, adding the selected provider flag if requested. Default max 12 outbound calls including retries. Generate real audio using the same command without dry-run only with the configured provider key and an appropriate budget. Do not expose secrets. See `VOICE.md` for quota rules.
+- If speech is requested or implied, create `episodes/<slug>/dialogue.json` and dry-run `python .agents/skills/bentar/scripts/generate_speech.py --dialogue episodes/<slug>/dialogue.json --output episodes/<slug>/audio --dry-run`, adding the selected provider flag if requested. Default max 12 outbound calls including retries. Generate real audio using the same command without dry-run only with the configured provider key and an appropriate budget. This applies to fallback too: never incur paid API usage without explicit authorization. Do not expose secrets. See `VOICE.md` for quota rules.
 - If explicitly requested with HeyGen selected, use `--openrouter-preview VOICE_MAP` for a separate audition. Supplying a voice map to `--openrouter-fallback` also produces only a preview if fallback is used. Neither custom-map mode grants voice approval.
-- Validate using `python .agents/skills/bentar/scripts/check_voice.py episodes/<slug>/audio`, listen, then align scenes to `audio/timeline.json`, captions to reviewed `audio/captions.json` and mouth movement to `audio/mouth.json`. Use one combined WAV. Never deliver mock tones as speech or silently swap voices; if key/quota is unavailable, retain dialogue and source, report blocker.
-- Render with installed HyperFrames skill; deliver MP4 only if actually rendered and checked. Report estimated sub-turn caption alignment if not corrected, voice approvals, requests/cache, actual duration and blockers.
+- Validate using `python .agents/skills/bentar/scripts/check_voice.py episodes/<slug>/audio`, listen, then align scenes to `audio/timeline.json`, captions to reviewed `audio/captions.json` and mouth movement to `audio/mouth.json`. Use the combined WAV as the sole speech source, mounted directly or included once in the master per `AUDIO.md`. Never deliver mock tones as speech or silently swap voices; if key/quota is unavailable, retain dialogue and source, report blocker.
+- Report estimated sub-turn caption alignment if not corrected, voice approvals, requests/cache, actual duration and blockers.
+
+## Default full-episode sound workflow
+- Plan sound design, a music bed and selected SFX in the storyboard. After approved speech establishes timing, source or create the cues, compose and mix them, then verify the encoded audio under [AUDIO.md](AUDIO.md). Follow its acquisition, cost and fallback rules and respect explicit scope exclusions.
+- Render with the installed HyperFrames skill. Final MP4 delivery requires the applicable voice, audio, HyperFrames and brand gates; follow `AUDIO.md` for incomplete audio QA and keep the stricter voice and credit gates in force.
 
 ## Series-specific guidelines
 When a production request contains an episode title matching `BACOTIN <PROGRAMMING LANGUAGE>`, read and follow `references/series/BACOTIN.md` before starting production.
