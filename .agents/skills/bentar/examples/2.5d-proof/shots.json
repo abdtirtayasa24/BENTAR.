@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "rig_version": "2.0.0-preview.1",
+  "fps": 30,
+  "duration_s": 15,
+  "speech": "silent",
+  "shots": [
+    {
+      "id": "warning", "start_s": 0, "duration_s": 5, "shot_size": "two-shot",
+      "camera": [{"at_s": 0, "x": 0, "y": 0, "scale": 1}, {"at_s": 2.6, "x": -16, "y": -12, "scale": 1.035}],
+      "depth_layers": ["wall", "back-props", "floor", "actors", "mechanism", "foreground"],
+      "actors": ["tir", "rusuh"],
+      "action_cues": [
+        {"actor":"tir", "action":"explain", "at_s":0.4, "duration_s":2.4},
+        {"actor":"rusuh", "action":"skeptical", "at_s":1.7, "duration_s":2.9}
+      ],
+      "listener_reaction":"RUSUH inspects the button instead of following the warning.",
+      "prop_interaction":null, "audio_cue_ids":[],
+      "continuity_notes":"TIR left, RUSUH right; hands return to neutral before the cut. The button is up."
+    },
+    {
+      "id": "press", "start_s": 5, "duration_s": 5, "shot_size": "medium",
+      "camera": [{"at_s":0, "x":-23, "y":-42, "scale":1.045}, {"at_s":1.8, "x":-67, "y":-76, "scale":1.10}],
+      "depth_layers": ["wall", "back-props", "floor", "actors", "mechanism", "foreground"],
+      "actors":["tir", "rusuh"],
+      "action_cues": [
+        {"actor":"rusuh", "action":"jump", "at_s":0.3, "duration_s":1.4},
+        {"actor":"tir", "action":"surprised", "at_s":0.8, "duration_s":1.4},
+        {"actor":"rusuh", "action":"press", "at_s":2.2, "duration_s":1.2},
+        {"actor":"tir", "action":"think", "at_s":2.9, "duration_s":1.7}
+      ],
+      "listener_reaction":"TIR recoils a little at the jump, then tips forward to see what the machine does.",
+      "prop_interaction":{"prop":"button", "actor":"rusuh", "contact":"left", "at_s":2.8},
+      "audio_cue_ids":[], "continuity_notes":"Same screen direction. RUSUH lands on the original footprint before pressing. Receipt stays out."
+    },
+    {
+      "id": "receipt", "start_s":10, "duration_s":5, "shot_size":"reaction",
+      "camera":[{"at_s":0, "x":5, "y":-94, "scale":1.13}, {"at_s":3.5, "x":0, "y":-68, "scale":1.095}],
+      "depth_layers":["wall", "back-props", "floor", "actors", "mechanism", "foreground"],
+      "actors":["tir", "rusuh"],
+      "action_cues":[
+        {"actor":"rusuh", "action":"react", "at_s":0.1, "duration_s":2.4},
+        {"actor":"tir", "action":"skeptical", "at_s":0.6, "duration_s":3.9}
+      ],
+      "listener_reaction":"TIR gives RUSUH a slow, skeptical look; RUSUH checks the slip twice.",
+      "prop_interaction":null, "audio_cue_ids":[], "continuity_notes":"Receipt and button have completed their move before the cut. Hold the embarrassed reaction."
+    }
+  ]
+}

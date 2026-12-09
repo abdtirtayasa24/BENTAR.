@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>BENTAR. proposed rig sheet</title>
+<link rel="stylesheet" href="components/credit.css"><link rel="stylesheet" href="components/stage-2.5d.css">
+<script src="assets/vendor/gsap.min.js"></script><script src="components/actor-rig.js"></script><script src="components/acting-2.5d.js"></script>
+<style>
+*{box-sizing:border-box} body{margin:0;width:1080px;height:1500px;background:#f3f0e7;color:#111418;font-family:'Space Grotesk',Arial,sans-serif;padding:60px}
+h1{font-size:72px;margin:18px 0 5px;letter-spacing:-4px}.tag{background:#c8f560;padding:9px 16px;font-size:24px;font-weight:700}.description{font-size:24px;margin:10px 0 36px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:25px}.card{height:528px;border:3px solid;padding:22px;position:relative;background:#e9dfc8}.card h2{margin:0;font-size:38px}.card p{font-size:22px;margin:0}.labels{position:absolute;bottom:23px;left:30px;right:30px;display:flex;justify-content:space-around;font-size:20px;font-weight:700}.bentar-actor{--actor-width:210px}
+</style>
+<span class="tag">BENTAR. / v2 PREVIEW</span><h1>Cast &amp; acting test</h1><p class="description">Original outlines. Proposed shoulder, face and stage-contact controls.</p>
+<main></main>
+__RIG_TEMPLATES__
+<script id="rig-registry" type="application/json">__RIG_REGISTRY__</script>
+<script>
+const descriptions = {
+  tir:['Measured explain','explain'], nol:['Precise acknowledgment','agree'],
+  koma:['Hover with separate shadow','hover'], rusuh:['Jump / two-foot contact','jump'],
+};
+const cast = JSON.parse(document.querySelector('#rig-registry').textContent).actors;
+const tl = gsap.timeline({paused:true});
+for (const [actor, [label, action]] of Object.entries(descriptions)) {
+  const card = document.createElement('section');
+  card.className = 'card';
+  card.innerHTML = `<h2>${actor.toUpperCase()}</h2><p>${label}</p><div class="labels"><span>NEUTRAL</span><span>POSE</span></div>`;
+  document.querySelector('main').append(card);
+  for (const [index, variant] of ['neutral','pose'].entries()) {
+    const shadow = document.createElement('div'); shadow.className = 'bentar-shadow';
+    const host = document.createElement('div'); host.className = 'bentar-actor'; host.dataset.floor = '427';
+    host.id = `${actor}-${variant}`; host.style.left = `${9 + 216 * index}px`;
+    card.append(shadow, host);
+    const rig = BentarRig.mount(host, document.querySelector(`#art-${actor}`), cast[actor], shadow);
+    if (variant === 'pose') BentarActing.author(tl, rig, {action, at_s:0, duration_s:2}, 0);
+  }
+}
+window.castTimeline = tl;
+tl.seek(.92);
+</script></html>

@@ -1,0 +1,40 @@
+{
+  "version": "2.0.0-preview.1",
+  "status": "approved",
+  "view": "front",
+  "actors": {
+    "tir": {
+      "source_sha256": "af28b960cbda1b8fec544164d18833478137e580fd05ca28e775e577c7c269c7",
+      "source_layers": {"root":"root", "body":"body", "left":"arm-l", "right":"arm-r", "head":"head", "eyes":"eyes", "glasses":"glasses", "gaze":"pupils", "brows":"brows", "mouth":"mouth", "legs":"legs"},
+      "head_layers": ["head", "eyes", "glasses", "gaze", "brows", "mouth"],
+      "joints": {"head":[158,177,12], "left":[108,203,55], "right":[202,202,65]},
+      "floor": 368.5,
+      "gait": "grounded"
+    },
+    "nol": {
+      "source_sha256": "903420d075eec19e7dfdff075581f9c86f8048d9ef1635f815117ff9739bb812",
+      "source_layers": {"root":"root", "body":"body", "left":"arm-l", "right":"arm-r", "gaze":"eyes", "mouth":"mouth", "antenna":"antenna", "legs":"legs"},
+      "head_layers": ["body", "antenna", "gaze", "mouth"],
+      "joints": {"head":[160,296,7], "left":[68,224,38], "right":[253,224,38]},
+      "floor": 363.5,
+      "gait": "grounded"
+    },
+    "koma": {
+      "source_sha256": "dde2e508176b922a9f56d42be9830c6f7238019d492d7339b7551b82bc6203a7",
+      "source_layers": {"root":"root", "body":"body", "left":"arm-l", "right":"arm-r", "gaze":"eyes", "brows":"brows", "mouth":"mouth", "shadow":"shadow"},
+      "head_layers": ["body", "left", "right", "gaze", "brows", "mouth"],
+      "joints": {"head":[160,214,10], "left":[60,237,22], "right":[263,220,22]},
+      "floor": 357,
+      "gait": "hover"
+    },
+    "rusuh": {
+      "source_sha256": "b2865fa094501f6bff1e8ea00c7a00a9c1e724fcfa81f80015300ee48c253042",
+      "source_layers": {"root":"root", "body":"body", "left":"arm-l", "right":"arm-r", "gaze":"eyes", "brows":"brows", "mouth":"mouth", "legs":"legs"},
+      "head_layers": ["body", "gaze", "brows", "mouth"],
+      "joints": {"head":[163,223,10], "left":[75,219,63], "right":[244,209,35]},
+      "contacts": {"left":[73,270], "right":[267,135]},
+      "floor": 363.5,
+      "gait": "grounded"
+    }
+  }
+}

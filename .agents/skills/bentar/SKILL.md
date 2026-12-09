@@ -11,7 +11,7 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 ## Required read order
 1. `BRAND.md` (canonical identity and mandatory attribution), then `DESIGN.md` (visual identity gate).
 2. `tokens.json` and `characters.json` (machine-readable constants and asset identity).
-3. `references/CHARACTERS.md` (acting and rig contract), `references/MOTION.md` (production and QA).
+3. `references/CHARACTERS.md` (identity and rig contract), `references/MOTION.md` (production and QA). For an explicitly requested 2.5D project, then read `references/ANIMATION_2_5D.md`, `rigs.v2.json` and `schemas/shots.schema.json`.
 4. `VOICE.md` (speech, approvals and measured timing).
 5. `AUDIO.md` (canonical non-speech audio, final mixing and audio QA).
 6. `voices.json`, `schemas/dialogue.schema.json` and `examples/dialogue.json` (voice registry and dialogue contract).
@@ -20,11 +20,11 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 
 ## Execution rules
 - Accept a one-line topic; infer series, portrait, approximately 45 seconds and Indonesian conversational VO unless overridden; record assumptions in episode notes. Do not ask for creative details unnecessarily. Clarify only essential uncertainty or permission for costly/irreversible external actions.
-- Plan factual sourcing, hook, storyboard, narration, timing, then build with installed HyperFrames skill. Use local canonical art verbatim, inline SVG for layered acting, and local tokens. Do not use external image generation to redraw characters. Additional illustrations may be generated only if requested/available and consistent with style; otherwise use procedural vector shapes.
+- Plan factual sourcing, hook, storyboard, narration, timing, then build with installed HyperFrames skill. Use local canonical art, inline SVG for layered acting and local tokens. Default to legacy v1. For an explicit 2.5D request, use the owner-approved front-view rig revision and its non-destructive rig factory; follow the cinematic workflow and do not promote a new revision based on passing checks alone. Do not use external image generation to redraw characters. Additional illustrations may be generated only if requested/available and consistent with style; otherwise use procedural vector shapes.
 - Compose full-bleed on the entire canvas per `DESIGN.md`: the first frame, every settled beat and the end card must use the lower third for story-bearing content, not just decoration or captions. Put essential information clear of platform overlays without shrinking the entire composition into the safe area.
 - Brand authority is this skill; technical renderer authority is installed HyperFrames. Apply current CLI command syntax. If user requests only a storyboard or guidelines, stop there; don't render unwanted media.
 - Preserve original library, create new episode folder, perform QA, report real outputs and limitations. No fabricated claims, sources, metrics or render statuses. For factual topics verify with appropriate sources. Follow user brief when explicitly overridden and log exceptions.
-- User-facing result: episode title, series, actual duration, cast, source/project path, render path if created and cleared for delivery, branding/voice/audio QA results, and unresolved assumptions. Include the audio artifacts and report specified in [AUDIO.md](AUDIO.md#quality-gate-and-delivery).
+- User-facing result: episode title, series, actual duration, cast, source/project path, render path if created and cleared for delivery, branding/voice/audio QA results, and unresolved assumptions. Include the audio artifacts and report specified in [AUDIO.md](AUDIO.md#quality-gate-and-delivery). For cinematic work include the shot plan, rig version, seek/acting/depth evidence and approval status; do not deliver preview-only rigs as production.
 
 ## Mandatory branding and delivery gate
 - Use the canonical brand assets from `assets/brand/` when a logo or wordmark is shown. In every generated video, including silent video, mount `components/credit.html` with `components/credit.css`, `assets/tokens.css` and the bundled local Space Grotesk font per `references/MOTION.md`. Keep `BENTAR. by abdtirtayasa24` static at the canvas's top center (`top: 48px`, center x=540 for 1080×1920).

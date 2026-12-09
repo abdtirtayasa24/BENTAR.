@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "BENTAR. cinematic shot plan v1 (seconds; shot-relative action and camera times)",
+  "type": "object",
+  "required": ["schema_version", "rig_version", "fps", "duration_s", "speech", "shots"],
+  "properties": {
+    "schema_version": {"const": 1}, "rig_version": {"type": "string"},
+    "fps": {"type": "integer", "minimum": 1, "maximum": 120},
+    "duration_s": {"type": "number", "exclusiveMinimum": 0},
+    "speech": {"enum": ["silent", "measured"]},
+    "shots": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/shot"}}
+  },
+  "$defs": {
+    "time": {"type": "number", "minimum": 0},
+    "actor": {"enum": ["tir", "nol", "koma", "rusuh"]},
+    "strings": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "camera": {
+      "type": "object", "required": ["at_s", "x", "y", "scale"],
+      "properties": {"at_s": {"$ref": "#/$defs/time"}, "x": {"type":"number"}, "y": {"type":"number"}, "scale": {"type":"number", "exclusiveMinimum":0, "maximum":2}}
+    },
+    "cue": {
+      "type": "object", "required": ["actor", "action", "at_s", "duration_s"],
+      "properties": {
+        "actor": {"$ref": "#/$defs/actor"},
+        "action": {"enum": ["neutral", "listen", "think", "explain", "point", "agree", "skeptical", "surprised", "react", "jump", "hover", "press", "enter", "exit"]},
+        "at_s": {"$ref": "#/$defs/time"}, "duration_s": {"type":"number", "exclusiveMinimum":0}, "turn_id": {"type": "string", "minLength": 1}
+      }
+    },
+    "prop": {
+      "type": ["null", "object"], "required": ["prop", "actor", "contact", "at_s"],
+      "properties": {"prop": {"type": "string", "minLength": 1}, "actor": {"$ref": "#/$defs/actor"}, "contact": {"const": "left"}, "at_s": {"$ref": "#/$defs/time"}}
+    },
+    "shot": {
+      "type":"object",
+      "required":["id", "start_s", "duration_s", "shot_size", "camera", "depth_layers", "actors", "action_cues", "listener_reaction", "prop_interaction", "audio_cue_ids", "continuity_notes"],
+      "properties": {
+        "id":{"type":"string", "minLength":1}, "start_s":{"$ref":"#/$defs/time"}, "duration_s":{"type":"number", "exclusiveMinimum":0},
+        "shot_size":{"enum":["wide", "medium", "reaction", "insert", "two-shot", "over-shoulder"]},
+        "camera":{"type":"array", "minItems":1, "items":{"$ref":"#/$defs/camera"}},
+        "depth_layers":{"$ref":"#/$defs/strings", "minItems":1},
+        "actors":{"type":"array", "uniqueItems":true, "items":{"$ref":"#/$defs/actor"}},
+        "action_cues":{"type":"array", "items":{"$ref":"#/$defs/cue"}},
+        "listener_reaction":{"type":"string"}, "prop_interaction":{"$ref":"#/$defs/prop"},
+        "audio_cue_ids":{"$ref":"#/$defs/strings"}, "continuity_notes":{"type":"string", "minLength":1}
+      }
+    }
+  }
+}

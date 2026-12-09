@@ -37,6 +37,10 @@ If project trust is requested, review the repository before trusting it. If a ru
 
 New episodes use the [top-center credit badge](.agents/skills/bentar/BRAND.md#mandatory-video-attribution) and the [full-canvas layout rules](.agents/skills/bentar/DESIGN.md#frame-and-layout). See the [1080×1920 placement sample](.agents/skills/bentar/examples/credit-top-center.png). Existing exports are unchanged; if you choose to re-export an older source under the current contract, refresh its copied `assets/tokens.css` and `components/credit.css` before running `check_brand.py`.
 
+## Opt-in cinematic 2.5D
+
+The optional [cinematic profile](.agents/skills/bentar/references/ANIMATION_2_5D.md) adds layered stages, shot plans and owner-approved front-view rigs. Explicitly request 2.5D to use it; the legacy profile remains the production default. The same reference provides offline build and QA commands for the silent TIR/RUSUH proof.
+
 ## Episode audio
 
 Full episodes include sound design by default. [VOICE.md](.agents/skills/bentar/VOICE.md) governs approved speech and timing; [AUDIO.md](.agents/skills/bentar/AUDIO.md) governs music, effects, mixing and the audio delivery gate.
