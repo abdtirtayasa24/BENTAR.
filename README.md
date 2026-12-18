@@ -45,6 +45,8 @@ The optional [cinematic profile](.agents/skills/bentar/references/ANIMATION_2_5D
 
 Full episodes include sound design by default. [VOICE.md](.agents/skills/bentar/VOICE.md) governs approved speech and timing; [AUDIO.md](.agents/skills/bentar/AUDIO.md) governs music, effects, mixing and the audio delivery gate.
 
+New narrated episodes use the [V3 mix defaults](.agents/skills/bentar/AUDIO.md#mixing-and-mastering): dialogue 0 dB, music +3 dB, effects −3 dB. These are starting gains. Verify the encoded master at −15 LUFS integrated (±1 LU) and no higher than −1 dBTP.
+
 ## Validate / audition (run at workspace root)
 ```bash
 uv run python .agents/skills/bentar/scripts/check_assets.py

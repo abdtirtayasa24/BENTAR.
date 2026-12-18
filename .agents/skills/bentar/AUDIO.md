@@ -60,26 +60,28 @@ Resolve asset paths relative to the episode or the composition as required by th
   "voice_source": "audio/voiceover.wav",
   "render_route": "separate_tracks",
   "cues": [
-    {"id":"bed01","role":"bgm","asset":"sound-design/assets/bed.wav","start_s":0,"duration_s":75,"source_offset_s":0,"gain_db":-20,"fade_in_s":0.3,"fade_out_s":0.8,"purpose":"comic continuity"},
-    {"id":"fx01","role":"sfx","asset":"sound-design/assets/error.wav","start_s":12.4,"duration_s":0.25,"source_offset_s":0,"gain_db":-12,"fade_in_s":0.005,"fade_out_s":0.04,"purpose":"verified visual error reveal"}
+    {"id":"bed01","role":"bgm","asset":"sound-design/assets/bed.wav","start_s":0,"duration_s":75,"source_offset_s":0,"gain_db":3,"fade_in_s":0.3,"fade_out_s":0.8,"purpose":"comic continuity"},
+    {"id":"fx01","role":"sfx","asset":"sound-design/assets/error.wav","start_s":12.4,"duration_s":0.25,"source_offset_s":0,"gain_db":-3,"fade_in_s":0.005,"fade_out_s":0.04,"purpose":"verified visual error reveal"}
   ],
-  "ducking": {"enabled":true,"additional_gain_db":-6,"attack_s":0.15,"release_s":0.35},
+  "ducking": {"enabled":false,"additional_gain_db":-6,"attack_s":0.15,"release_s":0.35},
   "silence_windows": [],
   "assumptions": []
 }
 ```
-Gains are illustrative relative to the source assets, not universal loudness settings. Actual cues must be finite, nonnegative in start/offset, positive in duration, within root duration and available source length unless a seamless loop is explicitly prepared. Fades must fit cue duration. Use unique IDs and renderer-compatible track allocation. Log any intentional overlap, looping or silence (whether music-only or all non-speech). Resolve ducking from actual dialogue intervals or a verified mixer sidechain. Use deterministic envelopes, not browser timers or unverified GSAP volume automation. Confirm fades, offsets and gains survive encoded output. If renderer features are absent, pre-mix with available FFmpeg rather than invent syntax.
+The example uses the V3 defaults below. Apply each gain once, either on individual cues or on their shared track, never both. Actual cues must be finite, nonnegative in start/offset, positive in duration, within root duration and available source length unless a seamless loop is explicitly prepared. Fades must fit cue duration. Use unique IDs and renderer-compatible track allocation. Log any intentional overlap, looping or silence (whether music-only or all non-speech). Resolve ducking from actual dialogue intervals or a verified mixer sidechain. Use deterministic envelopes, not browser timers or unverified GSAP volume automation. Confirm fades, offsets and gains survive encoded output. If renderer features are absent, pre-mix with available FFmpeg rather than invent syntax.
 
 ## Mixing and mastering
-- Preserve intelligibility and character dynamics. Start with bed roughly 15–25 dB below speech in perceived level; reduce further during dialogue, with an additional 4–8 dB duck as a starting point. Compare using actual listening and meters; file gain alone does not guarantee relative loudness.
+Use the **V3 mix** for every new narrated episode unless the brief overrides it. Start with **dialogue 0 dB, music +3 dB, effects −3 dB** relative to the prepared stems. Apply these settings at mix time, not to the voice registry or immutable takes. Record actual gains in `sound-design/plan.json` and explain deviations in `sound-design/qa.md`.
+
+- Match the V3 balance, not just the fader positions. With speech and music both active, aim for music roughly 19 LU quieter than speech. Compare the two stems over the same representative passages after gain and before mastering. If new assets differ, trim the music or effects to keep dialogue clear. Leave extra ducking off unless speech is masked.
 - Use sparse effects, generally below dialogue unless a brief non-dialogue punchline warrants emphasis. Avoid masking consonants. Use short smooth envelopes and appropriate fades; no accidental clipping or abrupt loop seams.
-- Use actual voice timings for ducking; typical attack 100–200 ms and release 250–500 ms, adapt to gaps. Avoid pumping. Do not fill every pause; let comedic or reflective silence work.
+- If ducking is needed, use actual voice timings; typical attack 100–200 ms and release 250–500 ms, adapt to gaps. Avoid pumping. Do not fill every pause; let comedic or reflective silence work.
 - Retain mono voice original; use stereo music/effects when useful, check mono compatibility and phone speaker playback. Prefer a 48 kHz PCM WAV mix intermediate where available; do not resample canonical 24 kHz voice files in place.
-- Final encoded master: target approximately -14 to -16 LUFS integrated, true peak <= -1 dBTP. Aim near -15 LUFS; do not crush dynamics to hit a number. Use FFmpeg loudnorm measurement (and measured two-pass mastering if necessary). Verify after encoding; sample peaks/RMS are not LUFS or true peak.
+- Target **-15 LUFS integrated** on the final encoded file (within ±1 LU), with true peak <= -1 dBTP. Start mastering with `loudnorm=I=-15:TP=-1.6:LRA=9` for encoding headroom. Measure after channel conversion and AAC encoding; if outside tolerance, adjust the master and recheck. V3 measured -14.96 LUFS and -2.86 dBTP; those are reference readings, not exact targets. Use FFmpeg loudnorm measurement (and measured two-pass mastering if necessary). Verify after encoding; sample peaks/RMS are not LUFS or true peak.
 
 Example measurement (not a render command):
 ```bash
-ffmpeg -hide_banner -i episodes/<slug>/final.mp4 -vn -af loudnorm=I=-15:TP=-1:LRA=11:print_format=json -f null -
+ffmpeg -hide_banner -i episodes/<slug>/final.mp4 -vn -af loudnorm=I=-15:TP=-1.6:LRA=9:print_format=json -f null -
 ```
 Read input_i and input_tp for the actual encoded file. Adjust actual path and verify FFmpeg availability. If measurement is unavailable, record it as not run, never invent a result. Do not mark a master verified without the required measurement/listening checks.
 
