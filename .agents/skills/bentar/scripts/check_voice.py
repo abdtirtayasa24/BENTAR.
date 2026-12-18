@@ -3,7 +3,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-from generate_speech import approved_registry, read_json, reference_path
+from generate_speech import approval_episode, approved_registry, read_json, reference_path
 from voice_audio import decode_wav, RATE
 
 
@@ -14,14 +14,16 @@ def check(folder, allow_mock=False, *, allow_alternate=False):
     alternate = m.get('voice_status') == 'alternate' or (provider == 'openrouter' and m.get('voice_status') != 'approved')
     assert allow_alternate or not alternate, 'Alternate voices are not approved; use --allow-alternate for preview QA only.'
     if provider == 'openrouter' and not alternate:
-        registry = approved_registry(provider)
-        assert (registry.get('status') == 'approved' and m['model'] == registry['model']
-                and read_json(folder/'voices.snapshot.json') == registry), 'Expected the approved OpenRouter registry.'
+        snapshot = read_json(folder/'voices.snapshot.json')
+        scope = approval_episode(snapshot, m['episode_id'])
+        registry = approved_registry(provider, m['model'], scope)
+        assert (registry and registry.get('status') == 'approved' and m['model'] == registry['model']
+                and snapshot == registry), 'Expected the approved OpenRouter registry.'
         for turn in m['turns']:
             speaker = turn['speaker']
             profile = registry['characters'].get(speaker, {})
             assert (turn['voice'] == profile.get('voice') and turn['identity'] == profile.get('identity')
-                    and turn.get('voice_reference') == reference_path(provider, speaker)), 'Turn does not match the approved OpenRouter voice.'
+                    and turn.get('voice_reference') == reference_path(provider, speaker, m['model'], scope)), 'Turn does not match the approved OpenRouter voice.'
     data=(folder/'voiceover.wav').read_bytes(); track=decode_wav(data)
     assert hashlib.sha256(data).hexdigest()==m['audio_sha256']
     assert len(track)==m['total_samples'] and abs(len(track)/RATE-m['duration_seconds'])<1e-6

@@ -1,6 +1,6 @@
 # BENTAR. voice approvals
 
-These WAVs are local listening references, not synthesis inputs. Use the folder matching the actual provider in the episode's `timeline.json`. Gemini is the default; OpenRouter is approved for explicit selection or fallback.
+These WAVs are local listening references, not synthesis inputs. Use the folder matching the provider and model in the episode's `timeline.json`. Direct Gemini is the default. OpenRouter HeyGen and OpenRouter Gemini are approved for explicit selection or fallback.
 
 ## Gemini approval
 
@@ -89,3 +89,24 @@ Playful, energetic, mischievous, spontaneous, punchy comedic timing, casual Jaka
 | RUSUH | `gareth` | `RUSUH/openrouter-v1` | `playful` | [RUSUH](openrouter/rusuh-reference.wav) | `67fdee246143bacfaf45588cd1c5b12997ef86b939016b5b8925925cb527cc24` |
 
 `openrouter/dialogue.json`, `openrouter/timeline.json`, and `openrouter/voices.snapshot.json` are unchanged audition records. The timeline's `turns/` paths point to the original audition, and the archived snapshot still lists preview identities. The approved registry assigns versioned identities without changing the audition payload. Only the neutral performance for each voice was heard as part of this audition; other delivery tags are not separate listening approvals. The approved WAVs were copied byte-for-byte, not synthesized again or uploaded.
+
+## OpenRouter Gemini — episode-specific approval
+
+- Owner: Abdul F. Tirtayasa · 2026-12-10.
+- Approved: `RUSUH/v1` / `Puck`, on OpenRouter `google/gemini-3.8-flash-tts`, **for BACOTIN JAVASCRIPT only**. No other episode, actor, provider or voice-settings change is approved here.
+- [Approval record](openrouter-gemini/bacotin-javascript/approval.json) · [Reviewed excited opening-line take](openrouter-gemini/bacotin-javascript/rusuh-reference.wav). The reference is a byte-for-byte copy of the preview turn, not a synthesis input. The original preview remains labeled `alternate`.
+
+## OpenRouter Gemini — workspace-wide approval
+
+- Owner: Abdul F. Tirtayasa · 2026-12-18. Approved for future BENTAR. episodes when this route is selected.
+- Provider: `openrouter`; model: `google/gemini-3.8-flash-tts`; language: `id-ID`. The approved Gemini voice IDs and delivery settings are unchanged. The default provider and the free HeyGen approval are unchanged.
+- [Approval record](openrouter-gemini/approval.json) binds the canonical settings hash and all four exact WAV hashes. The source audition used four paid requests and is 27.880 seconds combined; its original [timeline](openrouter-gemini/timeline.json) and [registry snapshot](openrouter-gemini/voices.snapshot.json) remain labeled `alternate`. The four WAVs were copied byte-for-byte from its neutral takes. No new API calls were used for approval.
+
+| Character | Voice | Identity | Approved reference |
+|---|---|---|---|
+| TIR | `Fenrir` | `TIR/v1` | [TIR](openrouter-gemini/tir-reference.wav) |
+| NOL | `Charon` | `NOL/v1` | [NOL](openrouter-gemini/nol-reference.wav) |
+| KOMA | `Sulafat` | `KOMA/v1` | [KOMA](openrouter-gemini/koma-reference.wav) |
+| RUSUH | `Puck` | `RUSUH/v1` | [RUSUH](openrouter-gemini/rusuh-reference.wav) |
+
+The prior *BACOTIN JAVASCRIPT* record is retained so that episode's original take remains independently verifiable.

@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "scope": "workspace",
+  "owner": "Abdul F. Tirtayasa",
+  "approval_date": "2026-12-18",
+  "provider": "openrouter",
+  "model": "google/gemini-3.8-flash-tts",
+  "source": "episodes/openrouter-gemini-cast-audition/preview",
+  "base_registry_sha256": "05d069a3ba1ad721319088d70b4b9153198f96745a2812975264f62133e8d5df",
+  "references": {
+    "tir": "ad02fcc3246e7063412a026e9777b6db191562595878422776741990495de33b",
+    "nol": "9214e28bd6c445108f120b46152cb4269b90ab1fdb54fb5bdb4adff89dd08298",
+    "koma": "ad110785dc9a068a90c9f37299b5a44a379981031d577d3a83835c00ccb409f6",
+    "rusuh": "7970b30e0c1a173c719f1ebe612b33984c71a2bf38bbe6b758d5ac497968aa55"
+  }
+}

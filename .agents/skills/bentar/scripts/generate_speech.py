@@ -35,14 +35,46 @@ def read_json(p):
     return json.loads(Path(p).read_text(encoding='utf-8'))
 
 
-def approved_registry(provider):
-    path = (ROOT / 'voices.json' if provider == 'gemini'
-            else WORKSPACE / 'voice-references/openrouter/voices.approved.json')
-    return read_json(path)
+def approved_registry(provider, model=None, episode_id=None):
+    base = ROOT / 'voices.json'
+    if provider == 'openrouter' and model == OPENROUTER_GEMINI_MODEL:
+        if episode_id is not None and not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', episode_id):
+            raise ValueError('Invalid episode ID for OpenRouter Gemini approval.')
+        folder = WORKSPACE / 'voice-references/openrouter-gemini'
+        if episode_id is not None:
+            folder /= episode_id
+        path = folder / 'approval.json'
+        if not path.is_file():
+            return None
+        approval = read_json(path)
+        refs = approval['references']
+        primary = read_json(base)
+        if (approval['version'], approval['provider'], approval['model'], approval.get('episode_id'),
+                approval['base_registry_sha256']) != (1, provider, model, episode_id, hashlib.sha256(base.read_bytes()).hexdigest()):
+            raise ValueError('OpenRouter Gemini approval must match its scope, model and voice settings.')
+        if episode_id is None and (approval.get('scope') != 'workspace' or refs.keys() != primary['characters'].keys()):
+            raise ValueError('Workspace OpenRouter Gemini approval must cover the full cast.')
+        if not refs or not refs.keys() <= primary['characters'].keys():
+            raise ValueError('OpenRouter Gemini approval must name the approved speakers.')
+        for speaker, sha in refs.items():
+            reference = folder / f'{speaker}-reference.wav'
+            if not reference.is_file() or hashlib.sha256(reference.read_bytes()).hexdigest() != sha:
+                raise ValueError(f'OpenRouter Gemini approval reference does not match for {speaker}.')
+        return dict(primary, provider=provider, model=model, status='approved', approval=approval,
+                    characters={speaker: primary['characters'][speaker] for speaker in refs})
+    return read_json(base if provider == 'gemini' else WORKSPACE / 'voice-references/openrouter/voices.approved.json')
 
 
-def reference_path(provider, speaker):
-    return f'voice-references/{provider}/{speaker}-reference.wav'
+def approval_episode(registry, episode_id):
+    # Resolve old takes against their original episode record, not a later workspace approval.
+    return None if registry.get('approval', {}).get('scope') == 'workspace' else episode_id
+
+
+def reference_path(provider, speaker, model=None, episode_id=None):
+    folder = provider
+    if provider == 'openrouter' and model == OPENROUTER_GEMINI_MODEL:
+        folder = 'openrouter-gemini' if episode_id is None else f'openrouter-gemini/{episode_id}'
+    return f'voice-references/{folder}/{speaker}-reference.wav'
 
 
 def write_json(p, data):
@@ -91,7 +123,7 @@ def validate(data, registry):
             if field in t and (type(t[field]) is not int or not low <= t[field] <= high): raise ValueError(f'Invalid {field}.')
     if not ((provider == 'gemini' and model in ('gemini-3.8-flash-tts', 'gemini-3.8-flash-lite-tts'))
             or (provider == 'openrouter' and model in RESPONSE_FORMATS
-                and (registry['status'] == 'alternate' or (model == HEYGEN_MODEL and registry['status'] == 'approved')))):
+                and registry['status'] in ('alternate', 'approved'))):
         raise ValueError('Unsupported speech provider or model.')
     a=registry['audio']
     if (a['sample_rate'],a['channels'],a['sample_width'],a['fps']) != (24000,1,2,30): raise ValueError('Unsupported audio format or fps.')
@@ -128,7 +160,12 @@ def openrouter_registry(dialogue, primary, voice_map):
     if model == OPENROUTER_GEMINI_MODEL:
         if voice_map is not None:
             raise ValueError('OpenRouter voice maps are only supported with the free HeyGen model.')
-        # Reuse the Gemini settings, not the direct API audition's approval.
+        if primary == approved_registry('gemini'):
+            speakers = {turn['speaker'] for turn in dialogue['turns']}
+            for scope in (dialogue['episode_id'], None):
+                approved = approved_registry('openrouter', model, scope)
+                if approved and speakers <= approved['characters'].keys():
+                    return approved
         return dict(primary, provider='openrouter', model=model, status='alternate')
     if voice_map is not None:
         return alternate_registry(dialogue, primary, read_json(voice_map))
@@ -196,7 +233,9 @@ def subtitle(cues,vtt=False):
 def generate(data, registry, output, cache, client, mock=False, *, prior_requests=0):
     validate(data,registry)
     provider = registry['provider']
-    approved = not mock and registry.get('status') == 'approved' and registry == approved_registry(provider)
+    scope = approval_episode(registry, data['episode_id'])
+    approved = (not mock and registry.get('status') == 'approved'
+                and registry == approved_registry(provider, registry['model'], scope))
     if provider == 'openrouter' and registry['status'] == 'approved' and not approved:
         raise ValueError('OpenRouter approval requires the workspace approved registry.')
     output=Path(output).resolve(); cache=Path(cache)
@@ -222,7 +261,7 @@ def generate(data, registry, output, cache, client, mock=False, *, prior_request
             track.extend(silence(gap)); p=registry['characters'][t['speaker']]
             turns.append({'id':t['id'],'speaker':t['speaker'],'voice':p['voice'],'identity':p['identity'],'emotion':t.get('emotion','neutral'),'take':t.get('take',1),'text':t['text'],'spoken_text':t.get('spoken_text',t['text']),'start_sample':start,'end_sample':end,'start':round(start/RATE,6),'end':round(end/RATE,6),'duration':round((end-start)/RATE,6),'gap_after_ms':gap,'file':relative,'cache_key':key,'sha256':hashlib.sha256((stage/relative).read_bytes()).hexdigest()})
             if approved:
-                turns[-1]['voice_reference'] = reference_path(provider, t['speaker'])
+                turns[-1]['voice_reference'] = reference_path(provider, t['speaker'], registry['model'], scope)
             cues.extend(caption_cues(t['text'],start,end,t)); mouth.append({'turn_id':t['id'],'speaker':t['speaker'],'start':round(start/RATE,6),'fps':30,'openness':envelope(samples)})
             print(f'{t["id"]} {t["speaker"]} {len(samples)/RATE:.2f}s'+(' [TEST TONE]' if mock else ''))
         track.extend(silence(audio['outro_ms'])); dur=len(track)/RATE

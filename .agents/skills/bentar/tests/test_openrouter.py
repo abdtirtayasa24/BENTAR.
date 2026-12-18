@@ -236,6 +236,79 @@ class OpenRouterTests(unittest.TestCase):
             check(output)
         check(output, allow_alternate=True)
 
+    def test_gemini_listening_approval_is_bound_to_episode_speaker_and_reference(self):
+        from generate_speech import openrouter_registry
+
+        script = {'episode_id': 'solo', 'turns': [audition(self.registry)['turns'][-1]]}
+        folder = self.folder / 'voice-references/openrouter-gemini/solo'
+        folder.mkdir(parents=True)
+        reference = folder / 'rusuh-reference.wav'
+        reference.write_bytes(mock_audio('test-only audition reference'))
+        (folder / 'approval.json').write_text(json.dumps({
+            'version': 1, 'episode_id': 'solo', 'owner': 'Abdul F. Tirtayasa',
+            'provider': 'openrouter', 'model': GEMINI_MODEL,
+            'base_registry_sha256': hashlib.sha256((ROOT / 'voices.json').read_bytes()).hexdigest(),
+            'references': {'rusuh': hashlib.sha256(reference.read_bytes()).hexdigest()},
+        }), encoding='utf-8')
+        dialogue = self.folder / 'solo.json'
+        dialogue.write_text(json.dumps(script), encoding='utf-8')
+        out = self.folder / 'out'
+        argv = ['generate_speech', '--dialogue', str(dialogue), '--output', str(out), '--openrouter']
+        client = Mock(requests=1)
+        client.generate.return_value = mock_audio('test-only provider response')
+        with patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': GEMINI_MODEL}):
+            with patch.object(sys, 'argv', argv), patch('generate_speech.OpenRouterTTS', return_value=client):
+                self.assertEqual(main(), 0)
+            check(out)
+            turn = read_json(out / 'timeline.json')['turns'][0]
+            self.assertEqual(turn['voice_reference'], 'voice-references/openrouter-gemini/solo/rusuh-reference.wav')
+            for unapproved in (dict(script, episode_id='another'),
+                               dict(script, turns=audition(self.registry)['turns'])):
+                self.assertEqual(openrouter_registry(unapproved, self.registry, None)['status'], 'alternate')
+            reference.write_bytes(b'not the reviewed recording')
+            with self.assertRaisesRegex(ValueError, 'reference'):
+                openrouter_registry(script, self.registry, None)
+
+    def test_openrouter_gemini_workspace_approval_applies_to_new_episodes(self):
+        from generate_speech import openrouter_registry
+
+        script = dict(audition(self.registry), episode_id='new-episode')
+        references = self.folder / 'voice-references/openrouter-gemini'
+        references.mkdir()
+        record = {
+            'version': 1, 'scope': 'workspace', 'owner': 'Abdul F. Tirtayasa',
+            'provider': 'openrouter', 'model': GEMINI_MODEL,
+            'base_registry_sha256': hashlib.sha256((ROOT / 'voices.json').read_bytes()).hexdigest(),
+            'references': {},
+        }
+        for turn in script['turns']:
+            speaker = turn['speaker']
+            audio = mock_audio(speaker)
+            (references / f'{speaker}-reference.wav').write_bytes(audio)
+            record['references'][speaker] = hashlib.sha256(audio).hexdigest()
+        approval = references / 'approval.json'
+        approval.write_text(json.dumps(record), encoding='utf-8')
+        dialogue = self.folder / 'new-episode.json'
+        dialogue.write_text(json.dumps(script), encoding='utf-8')
+        output = self.folder / 'out'
+        argv = ['generate_speech', '--dialogue', str(dialogue), '--output', str(output), '--openrouter']
+        client = Mock(requests=4, **{'generate.return_value': mock_audio('test-only provider response')})
+        with patch.dict(os.environ, {'OPENROUTER_TTS_MODEL': GEMINI_MODEL}):
+            with patch.object(sys, 'argv', argv), patch('generate_speech.OpenRouterTTS', return_value=client):
+                self.assertEqual(main(), 0)
+            check(output)
+            timeline = read_json(output / 'timeline.json')
+            self.assertEqual(timeline['voice_status'], 'approved')
+            self.assertEqual([t['voice'] for t in timeline['turns']], ['Fenrir', 'Charon', 'Sulafat', 'Puck'])
+            for t in timeline['turns']:
+                self.assertEqual(t['voice_reference'], f'voice-references/openrouter-gemini/{t["speaker"]}-reference.wav')
+            changed = dict(self.registry, global_style='Unapproved delivery change')
+            self.assertEqual(openrouter_registry(script, changed, None)['status'], 'alternate')
+            del record['references']['rusuh']
+            approval.write_text(json.dumps(record), encoding='utf-8')
+            with self.assertRaisesRegex(ValueError, 'full cast'):
+                openrouter_registry(script, self.registry, None)
+
     def test_gemini_fallback_dry_run_uses_environment_over_dotenv(self):
         (self.folder / '.env').write_text('OPENROUTER_TTS_MODEL=heygen/heygen-voice-1-turbo:free\n', encoding='utf-8')
         argv = ['generate_speech', '--audition', '--output', str(self.folder / 'out'), '--openrouter-fallback', '--dry-run']
