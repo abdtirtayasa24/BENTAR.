@@ -32,7 +32,7 @@ TIR: dry, subtle clicks; NOL: precise restrained digital pings; KOMA: soft airy 
 1. Research and script using existing series rules. Plan mood and tentative audio cues during storyboard.
 2. Generate and validate approved speech using the existing generate_speech.py and check_voice.py workflow. Preserve audio/voiceover.wav, timeline.json, captions.json, mouth.json and turn WAVs unchanged. If voice is unavailable, follow the existing VOICE.md/SKILL.md blocker rules.
 3. Read actual audio/timeline.json and align cues to measured turns and visual events. Use seconds relative to the root; no estimated speaker switches. Choose final root duration according to VOICE.md, frame rate and series constraints (BACOTIN 60–90 seconds inclusive). Do not stretch, trim or speed speech to fit music. Revise the script/take through the approved workflow if needed.
-4. Create sound-design/plan.json and acquire/generate assets into sound-design/assets/. Keep audio/ exclusively for existing voice package. Use unique asset names and relative paths. Do not modify canonical assets. Keep source stems, provenance and reproducible commands.
+4. Create `sound-design/plan.json` using the [V4 mix defaults](#mixing-and-mastering) for new narrated episodes, even when reusing an older episode's scripts. Acquire/generate assets into `sound-design/assets/`. Keep audio/ exclusively for existing voice package. Use unique asset names and relative paths. Do not modify canonical assets. Keep source stems, provenance and reproducible commands.
 5. Compose BGM and SFX against final timing; use installed HyperFrames audio features where verified. Alternatively pre-mix non-speech stems or a full master with FFmpeg if available. Select exactly one rendering route: (A) original combined voice WAV once plus BGM/SFX tracks, or (B) one pre-mixed master containing voice and all non-speech tracks, with original VO and individual stems not mounted. Keep sample zero of the combined voice WAV aligned to root time zero in either route. Never play both master and original speech, or individual dialogue turns alongside combined voiceover. Do not drive captions or mouth animation from the music/master waveform.
 6. Validate timing, listen, measure the encoded final mix, correct defects and rerender/remux as necessary. Retain original voice QA and mandatory brand/encoded-frame QA. If timing changes, update audio cues, visual timing, root duration and credit lifetime together.
 
@@ -58,26 +58,27 @@ Resolve asset paths relative to the episode or the composition as required by th
   "series": "BACOTIN",
   "duration_s": 75,
   "voice_source": "audio/voiceover.wav",
-  "render_route": "separate_tracks",
+  "voice_gain_db": 0,
+  "render_route": "single master",
   "cues": [
-    {"id":"bed01","role":"bgm","asset":"sound-design/assets/bed.wav","start_s":0,"duration_s":75,"source_offset_s":0,"gain_db":3,"fade_in_s":0.3,"fade_out_s":0.8,"purpose":"comic continuity"},
-    {"id":"fx01","role":"sfx","asset":"sound-design/assets/error.wav","start_s":12.4,"duration_s":0.25,"source_offset_s":0,"gain_db":-3,"fade_in_s":0.005,"fade_out_s":0.04,"purpose":"verified visual error reveal"}
+    {"id":"bed01","role":"bgm","asset":"sound-design/assets/bed.wav","start_s":0,"duration_s":75,"source_offset_s":0,"gain_db":18,"fade_in_s":0.3,"fade_out_s":0.8,"purpose":"comic continuity"},
+    {"id":"fx01","role":"sfx","asset":"sound-design/assets/error.wav","start_s":12.4,"duration_s":0.25,"source_offset_s":0,"gain_db":12,"fade_in_s":0.005,"fade_out_s":0.04,"purpose":"verified visual error reveal"}
   ],
   "ducking": {"enabled":false,"additional_gain_db":-6,"attack_s":0.15,"release_s":0.35},
   "silence_windows": [],
   "assumptions": []
 }
 ```
-The example uses the V3 defaults below. Apply each gain once, either on individual cues or on their shared track, never both. Actual cues must be finite, nonnegative in start/offset, positive in duration, within root duration and available source length unless a seamless loop is explicitly prepared. Fades must fit cue duration. Use unique IDs and renderer-compatible track allocation. Log any intentional overlap, looping or silence (whether music-only or all non-speech). Resolve ducking from actual dialogue intervals or a verified mixer sidechain. Use deterministic envelopes, not browser timers or unverified GSAP volume automation. Confirm fades, offsets and gains survive encoded output. If renderer features are absent, pre-mix with available FFmpeg rather than invent syntax.
+The example uses the V4 defaults below. Apply each gain once, either on individual cues or on their shared track, never both. Actual cues must be finite, nonnegative in start/offset, positive in duration, within root duration and available source length unless a seamless loop is explicitly prepared. Fades must fit cue duration. Use unique IDs and renderer-compatible track allocation. Log any intentional overlap, looping or silence (whether music-only or all non-speech). Resolve ducking from actual dialogue intervals or a verified mixer sidechain. Use deterministic envelopes, not browser timers or unverified GSAP volume automation. Confirm fades, offsets and gains survive encoded output. If renderer features are absent, pre-mix with available FFmpeg rather than invent syntax.
 
 ## Mixing and mastering
-Use the **V3 mix** for every new narrated episode unless the brief overrides it. Start with **dialogue 0 dB, music +3 dB, effects −3 dB** relative to the prepared stems. Apply these settings at mix time, not to the voice registry or immutable takes. Record actual gains in `sound-design/plan.json` and explain deviations in `sound-design/qa.md`.
+Use the **approved `bukti-godel` V4 mix** for every new narrated episode unless the brief overrides it. Set **dialogue 0 dB, music +18 dB, effects +12 dB, ducking off** relative to the prepared stems. These are absolute fader settings, not boosts to add to a previous mix. Default to one premixed master (route B). Apply gains once in floating point before mastering, never to the voice registry or immutable takes. Record actual gains in `sound-design/plan.json` and explain deviations in `sound-design/qa.md`.
 
-- Match the V3 balance, not just the fader positions. With speech and music both active, aim for music roughly 19 LU quieter than speech. Compare the two stems over the same representative passages after gain and before mastering. If new assets differ, trim the music or effects to keep dialogue clear. Leave extra ducking off unless speech is masked.
+- Match the V4 balance, not just the fader positions. With speech and music both active, aim for music roughly **4 LU below dialogue** (V4: 3.77–4.50 LU). Compare both stems over the same representative passages after gain and before mastering. For differently leveled assets, trim the source stems to match the balance without clipping or masking dialogue. Leave ducking off unless speech is masked.
 - Use sparse effects, generally below dialogue unless a brief non-dialogue punchline warrants emphasis. Avoid masking consonants. Use short smooth envelopes and appropriate fades; no accidental clipping or abrupt loop seams.
 - If ducking is needed, use actual voice timings; typical attack 100–200 ms and release 250–500 ms, adapt to gaps. Avoid pumping. Do not fill every pause; let comedic or reflective silence work.
 - Retain mono voice original; use stereo music/effects when useful, check mono compatibility and phone speaker playback. Prefer a 48 kHz PCM WAV mix intermediate where available; do not resample canonical 24 kHz voice files in place.
-- Target **-15 LUFS integrated** on the final encoded file (within ±1 LU), with true peak <= -1 dBTP. Start mastering with `loudnorm=I=-15:TP=-1.6:LRA=9` for encoding headroom. Measure after channel conversion and AAC encoding; if outside tolerance, adjust the master and recheck. V3 measured -14.96 LUFS and -2.86 dBTP; those are reference readings, not exact targets. Use FFmpeg loudnorm measurement (and measured two-pass mastering if necessary). Verify after encoding; sample peaks/RMS are not LUFS or true peak.
+- Target **-15 LUFS integrated** on the final encoded file (within ±1 LU), with true peak <= -1 dBTP. Start mastering with `loudnorm=I=-15:TP=-1.6:LRA=9` for encoding headroom. Measure after channel conversion and AAC encoding; if outside tolerance, adjust the master and recheck. The approved V4 stereo 48 kHz AAC measured −15.03 LUFS and −1.54 dBTP; those are reference readings, not exact targets. Use FFmpeg loudnorm measurement (and measured two-pass mastering if necessary). Verify after encoding; sample peaks/RMS are not LUFS or true peak.
 
 Example measurement (not a render command):
 ```bash

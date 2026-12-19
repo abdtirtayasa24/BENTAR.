@@ -45,7 +45,7 @@ The optional [cinematic profile](.agents/skills/bentar/references/ANIMATION_2_5D
 
 Full episodes include sound design by default. [VOICE.md](.agents/skills/bentar/VOICE.md) governs approved speech and timing; [AUDIO.md](.agents/skills/bentar/AUDIO.md) governs music, effects, mixing and the audio delivery gate.
 
-New narrated episodes use the [V3 mix defaults](.agents/skills/bentar/AUDIO.md#mixing-and-mastering): dialogue 0 dB, music +3 dB, effects −3 dB. These are starting gains. Verify the encoded master at −15 LUFS integrated (±1 LU) and no higher than −1 dBTP.
+New narrated episodes default to the [approved `bukti-godel` V4 mix](.agents/skills/bentar/AUDIO.md#mixing-and-mastering): dialogue 0 dB, music +18 dB, effects +12 dB, ducking off. Apply these gains once to prepared stems. Match music to roughly 4 LU below dialogue during speech, then verify the encoded master at −15 LUFS integrated (±1 LU) and no higher than −1 dBTP.
 
 ## Validate / audition (run at workspace root)
 ```bash
