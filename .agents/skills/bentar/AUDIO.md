@@ -9,7 +9,7 @@ Dialogue is the foreground; music supplies emotional continuity; effects communi
 ## Sonic identity (creative defaults, not approved recordings)
 | Series | Music direction | Effects and timing |
 |---|---|---|
-| BACOTIN | Sparse playful electronic/funk, roughly 95–125 BPM | Dry pops, error blips, short impacts, record-stop style original effects; silence before key punchlines |
+| NGOMONGIN | Sparse playful electronic/funk, roughly 95–125 BPM | Dry pops, error blips, short impacts, record-stop style original effects; silence before key punchlines |
 | 03:00 AM | Sparse ambient, soft analog textures, roughly 55–80 BPM or unmetered | Subtle air, soft pulses, restrained transitions, reflective gaps |
 | SIDE QUEST | Curious minimal electronic, roughly 80–110 BPM | Discovery pings, soft mechanical clicks, restrained reveals |
 | Other | Infer a single mood from the brief | Use only story-bearing cues |
@@ -31,7 +31,7 @@ TIR: dry, subtle clicks; NOL: precise restrained digital pings; KOMA: soft airy 
 ## Voice-first execution
 1. Research and script using existing series rules. Plan mood and tentative audio cues during storyboard.
 2. Generate and validate approved speech using the existing generate_speech.py and check_voice.py workflow. Preserve audio/voiceover.wav, timeline.json, captions.json, mouth.json and turn WAVs unchanged. If voice is unavailable, follow the existing VOICE.md/SKILL.md blocker rules.
-3. Read actual audio/timeline.json and align cues to measured turns and visual events. Use seconds relative to the root; no estimated speaker switches. Choose final root duration according to VOICE.md, frame rate and series constraints (BACOTIN 60–90 seconds inclusive). Do not stretch, trim or speed speech to fit music. Revise the script/take through the approved workflow if needed.
+3. Read actual audio/timeline.json and align cues to measured turns and visual events. Use seconds relative to the root; no estimated speaker switches. Choose final root duration according to VOICE.md, frame rate and series constraints (NGOMONGIN 60–90 seconds inclusive). Do not stretch, trim or speed speech to fit music. Revise the script/take through the approved workflow if needed.
 4. Create `sound-design/plan.json` using the [V4 mix defaults](#mixing-and-mastering) for new narrated episodes, even when reusing an older episode's scripts. Acquire/generate assets into `sound-design/assets/`. Keep audio/ exclusively for existing voice package. Use unique asset names and relative paths. Do not modify canonical assets. Keep source stems, provenance and reproducible commands.
 5. Compose BGM and SFX against final timing; use installed HyperFrames audio features where verified. Alternatively pre-mix non-speech stems or a full master with FFmpeg if available. Select exactly one rendering route: (A) original combined voice WAV once plus BGM/SFX tracks, or (B) one pre-mixed master containing voice and all non-speech tracks, with original VO and individual stems not mounted. Keep sample zero of the combined voice WAV aligned to root time zero in either route. Never play both master and original speech, or individual dialogue turns alongside combined voiceover. Do not drive captions or mouth animation from the music/master waveform.
 6. Validate timing, listen, measure the encoded final mix, correct defects and rerender/remux as necessary. Retain original voice QA and mandatory brand/encoded-frame QA. If timing changes, update audio cues, visual timing, root duration and credit lifetime together.
@@ -55,7 +55,7 @@ Resolve asset paths relative to the episode or the composition as required by th
 ```json
 {
   "version": 1,
-  "series": "BACOTIN",
+  "series": "NGOMONGIN",
   "duration_s": 75,
   "voice_source": "audio/voiceover.wav",
   "voice_gain_db": 0,

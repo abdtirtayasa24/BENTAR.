@@ -93,8 +93,8 @@ Playful, energetic, mischievous, spontaneous, punchy comedic timing, casual Jaka
 ## OpenRouter Gemini — episode-specific approval
 
 - Owner: Abdul F. Tirtayasa · 2026-12-10.
-- Approved: `RUSUH/v1` / `Puck`, on OpenRouter `google/gemini-3.8-flash-tts`, **for BACOTIN JAVASCRIPT only**. No other episode, actor, provider or voice-settings change is approved here.
-- [Approval record](openrouter-gemini/bacotin-javascript/approval.json) · [Reviewed excited opening-line take](openrouter-gemini/bacotin-javascript/rusuh-reference.wav). The reference is a byte-for-byte copy of the preview turn, not a synthesis input. The original preview remains labeled `alternate`.
+- Approved: `RUSUH/v1` / `Puck`, on OpenRouter `google/gemini-3.8-flash-tts`, **for NGOMONGIN JAVASCRIPT only**. No other episode, actor, provider or voice-settings change is approved here.
+- The episode-specific approval JSON and reviewed opening-line WAV are not bundled in this checkout. The reference was a byte-for-byte copy of the preview turn, not a synthesis input. The original preview remains labeled `alternate`.
 
 ## OpenRouter Gemini — workspace-wide approval
 
@@ -109,4 +109,4 @@ Playful, energetic, mischievous, spontaneous, punchy comedic timing, casual Jaka
 | KOMA | `Sulafat` | `KOMA/v1` | [KOMA](openrouter-gemini/koma-reference.wav) |
 | RUSUH | `Puck` | `RUSUH/v1` | [RUSUH](openrouter-gemini/rusuh-reference.wav) |
 
-The prior *BACOTIN JAVASCRIPT* record is retained so that episode's original take remains independently verifiable.
+The episode-specific approval above documents the original *NGOMONGIN JAVASCRIPT* take separately from the workspace-wide approval.

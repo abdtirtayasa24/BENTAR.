@@ -1,24 +1,24 @@
-# BENTAR. — BACOTIN
+# BENTAR. — NGOMONGIN
 
 > Series production guideline · v1.1
 > **Tagline:** Bahasa programming boleh beda-beda. Penderitaan programmer tetap sama.
 
 ## 1. Purpose and activation
 
-BACOTIN is a recurring BENTAR. motion-video comedy series that roasts one programming language per episode. Its humor comes from real technical quirks, controversial design choices, tooling frustrations, and recognizable developer culture—not fabricated facts.
+NGOMONGIN is a recurring BENTAR. motion-video comedy series that roasts one programming language per episode. Its humor comes from real technical quirks, controversial design choices, tooling frustrations, and recognizable developer culture—not fabricated facts.
 
-Apply this guideline whenever the user requests an episode of BACOTIN, including a title matching `BACOTIN <PROGRAMMING LANGUAGE>`.
+Apply this guideline whenever the user requests an episode of NGOMONGIN, including a title matching `NGOMONGIN <PROGRAMMING LANGUAGE>`.
 
 ### Minimal trigger
 
 ```text
-/skill:bentar BACOTIN PHP
+/skill:bentar NGOMONGIN PHP
 ```
 
 Optional episode metadata and target duration:
 
 ```text
-/skill:bentar BACOTIN RUST — Episode BACOTIN_006, 75 seconds
+/skill:bentar NGOMONGIN RUST — Episode NGOMONGIN_006, 75 seconds
 ```
 
 The language is the only required episode-specific input. Infer the remaining creative decisions from this guideline and the existing project. Do not ask the user to supply roast material, research sources, dialogue, or a storyboard.
@@ -29,8 +29,8 @@ If no episode number is supplied, use the next available number from the project
 
 | Attribute | Default |
 | --- | --- |
-| Series | BACOTIN |
-| Title | `BACOTIN <LANGUAGE>` (uppercase) |
+| Series | NGOMONGIN |
+| Title | `NGOMONGIN <LANGUAGE>` (uppercase) |
 | Characters | TIR + RUSUH |
 | Genre | Tech satire, developer comedy, conversational roast |
 | Spoken language | Informal Bahasa Indonesia, natural Indonesian tech vocabulary |
@@ -39,9 +39,9 @@ If no episode number is supplied, use the next available number from the project
 | Audience | Developers, programmers, CS students, and technically curious viewers |
 | Tone | Sharp, playful, chaotic, sarcastic, technically literate |
 
-This file supplements the existing BENTAR. skill. Inherit all canonical branding, character definitions, assets, credits, visual identity, technical stack, rendering, audio, and delivery requirements from the repository. Do not redefine them here. If this guideline conflicts with canonical character or production rules, follow those rules while preserving BACOTIN's editorial purpose.
+This file supplements the existing BENTAR. skill. Inherit all canonical branding, character definitions, assets, credits, visual identity, technical stack, rendering, audio, and delivery requirements from the repository. Do not redefine them here. If this guideline conflicts with canonical character or production rules, follow those rules while preserving NGOMONGIN's editorial purpose.
 
-BACOTIN is not a tutorial, a language ranking, a benchmark video, or a serious argument that a language is worthless. It is a comedy show about the absurd compromises programmers live with.
+NGOMONGIN is not a tutorial, a language ranking, a benchmark video, or a serious argument that a language is worthless. It is a comedy show about the absurd compromises programmers live with.
 
 ## 3. Character dynamics
 
@@ -118,7 +118,7 @@ Before scripting, create a compact research note using the existing project conv
 Suggested structure:
 
 ```markdown
-# BACOTIN <LANGUAGE> — Research
+# NGOMONGIN <LANGUAGE> — Research
 
 Research date: YYYY-MM-DD
 Language/runtime version: <version or scope>
@@ -199,12 +199,12 @@ These examples illustrate the intended style. Re-verify their technical premises
 
 | Episode | Possible angle | Original sample punchline |
 | --- | --- | --- |
-| BACOTIN PHP | Inconsistent argument ordering in selected standard-library APIs | “Nyari jarum di jerami aja standarnya beda-beda.” |
-| BACOTIN JAVASCRIPT | Implicit coercion and surprising operator behavior | “Matematika di JavaScript itu berdasarkan perasaan.” |
-| BACOTIN PYTHON | Environment and dependency management friction | “Bahasa paling gampang dipelajari. Sampai lo harus install dependency orang lain.” |
-| BACOTIN RUST | Ownership, borrowing, and strict compiler checks | “Memory-nya aman. Kesehatan mental programmer-nya belum tentu.” |
-| BACOTIN GO | Repetitive explicit error checks | “Programnya baru jalan lima baris, udah ditanya baik-baik aja tiga kali.” |
-| BACOTIN SQL | A forgotten WHERE clause in a fictional sandbox | “Lupa satu WHERE, tiba-tiba perusahaan jadi startup lagi.” |
+| NGOMONGIN PHP | Inconsistent argument ordering in selected standard-library APIs | “Nyari jarum di jerami aja standarnya beda-beda.” |
+| NGOMONGIN JAVASCRIPT | Implicit coercion and surprising operator behavior | “Matematika di JavaScript itu berdasarkan perasaan.” |
+| NGOMONGIN PYTHON | Environment and dependency management friction | “Bahasa paling gampang dipelajari. Sampai lo harus install dependency orang lain.” |
+| NGOMONGIN RUST | Ownership, borrowing, and strict compiler checks | “Memory-nya aman. Kesehatan mental programmer-nya belum tentu.” |
+| NGOMONGIN GO | Repetitive explicit error checks | “Programnya baru jalan lima baris, udah ditanya baik-baik aja tiga kali.” |
+| NGOMONGIN SQL | A forgotten WHERE clause in a fictional sandbox | “Lupa satu WHERE, tiba-tiba perusahaan jadi startup lagi.” |
 
 ## 10. Production workflow and deliverables
 
@@ -218,13 +218,13 @@ When activated, execute the existing BENTAR. workflow with these additional seri
 6. **Review:** Run the quality checks below. Correct material issues before marking the episode complete.
 7. **Deliver:** Follow the project's established output conventions and report the episode artifacts, including research notes, script/storyboard, final video when rendered, and any unresolved limitations.
 
-A normal BACOTIN trigger requests the complete production workflow, not just an outline. If the user explicitly requests only a brief, script, research, or storyboard, stop at that requested stage. If tools, assets, or rendering are unavailable, provide the completed stages and explain the blocker; never claim a video was produced when it was not.
+A normal NGOMONGIN trigger requests the complete production workflow, not just an outline. If the user explicitly requests only a brief, script, research, or storyboard, stop at that requested stage. If tools, assets, or rendering are unavailable, provide the completed stages and explain the blocker; never claim a video was produced when it was not.
 
 ## 11. Final quality gate
 
 Before completion, verify:
 
-- [ ] The title follows `BACOTIN <LANGUAGE>` and the episode focuses on one language.
+- [ ] The title follows `NGOMONGIN <LANGUAGE>` and the episode focuses on one language.
 - [ ] TIR and RUSUH are consistent with their canonical personalities.
 - [ ] Research was performed before scripting, with source links and relevant versions recorded.
 - [ ] Every material technical claim is supported; historical claims and community sentiment are framed correctly.

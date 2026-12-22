@@ -43,5 +43,5 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 - Render with the installed HyperFrames skill. Final MP4 delivery requires the applicable voice, audio, HyperFrames and brand gates; follow `AUDIO.md` for incomplete audio QA and keep the stricter voice and credit gates in force.
 
 ## Series-specific guidelines
-When a production request contains an episode title matching `BACOTIN <PROGRAMMING LANGUAGE>`, read and follow `references/series/BACOTIN.md` before starting production.
-The BACOTIN guideline supplements all existing BENTAR. production requirements. The agent must autonomously research, fact-check, develop, and produce the episode without requiring the user to provide roast material.
+When a production request contains an episode title matching `NGOMONGIN <PROGRAMMING LANGUAGE>`, read and follow `references/series/NGOMONGIN.md` before starting production.
+The NGOMONGIN guideline supplements all existing BENTAR. production requirements. The agent must autonomously research, fact-check, develop, and produce the episode without requiring the user to provide roast material.
