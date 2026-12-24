@@ -45,3 +45,5 @@ Invoke in Pi with `/skill:bentar <brief>`. If no brief is provided, ask for the 
 ## Series-specific guidelines
 When a production request contains an episode title matching `NGOMONGIN <PROGRAMMING LANGUAGE>`, read and follow `references/series/NGOMONGIN.md` before starting production.
 The NGOMONGIN guideline supplements all existing BENTAR. production requirements. The agent must autonomously research, fact-check, develop, and produce the episode without requiring the user to provide roast material.
+
+When the requested series or episode title is `NGANTOR` or `NGANTOR <OFFICE SITUATION>` (case-insensitive), read and follow [references/series/NGANTOR.md](references/series/NGANTOR.md) before planning. Choose a fresh situation if omitted. Develop and produce a complete office skit with fluid, pose-to-pose cartoon acting unless the user requests a narrower deliverable. Keep the default v1 rigs unless 2.5D is explicitly requested.
